@@ -17,7 +17,7 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 <details>
 <summary><strong>More screenshots: create a link, checkout and confirmation</strong></summary>
 
-**Create a payment link**, with a live preview of the buyer's page:
+**Create a payment link**, with a live checkout preview of what the customer will see:
 
 ![Create payment page](docs/create-payment.png)
 
