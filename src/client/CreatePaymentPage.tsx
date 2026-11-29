@@ -38,25 +38,14 @@ import { FieldSet } from "@/components/ui/field";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar.tsx";
 import { useState } from "react";
-import {
-  Rocket,
-  Copy,
-  Link,
-  ExternalLink,
-  Download,
-  FileDown,
-  ShieldCheck,
-  Flag,
-  BadgeDollarSign,
-  UserRound,
-} from "lucide-react";
+import { Rocket, Copy, Link, ExternalLink, Lock } from "lucide-react";
 import { createPaymentLink } from "../api/paymentLinks.api.ts";
 import ReactCountryFlag from "react-country-flag";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { buttonVariants } from "@/components/ui/button";
 import { CreatePaymentBanner } from "./CreatePaymentBanner.tsx";
-import { Separator } from "@/components/ui/separator";
-import { SummaryRow } from "./payment/SummaryRow.tsx";
+import { CustomerPreview } from "./CustomerPreview.tsx";
+import "./CreatePaymentPage.css";
 
 const formSchema = z.object({
   productName: z
@@ -173,7 +162,7 @@ export function CreatePaymentPage() {
                 </Button>
               </div>
             ) : (
-              <Card className="w-full sm:max-w-md m-7 mb-9 mt-5">
+              <Card className="cp-form m-7 mt-5 mb-9 w-full rounded-3xl border border-[#e7eaf0] ring-0 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)] sm:max-w-md">
                 <CardHeader>
                   <CardTitle>Payment Details</CardTitle>
                   <CardDescription>
@@ -339,7 +328,7 @@ export function CreatePaymentPage() {
                                   {...field}
                                   id="form-rhf-demo-title"
                                   aria-invalid={fieldState.invalid}
-                                  placeholder="Login button not working on mobile"
+                                  placeholder="https://example.com/your-file.pdf"
                                   autoComplete="off"
                                 />
                                 {fieldState.invalid && (
@@ -353,11 +342,11 @@ export function CreatePaymentPage() {
                     </FieldGroup>
                   </form>
                 </CardContent>
-                <CardFooter className="flex-col gap-2">
+                <CardFooter className="flex-col gap-3 border-0 bg-transparent px-6 pb-6">
                   <Button
                     type="submit"
                     form="form-rhf-demo"
-                    className="w-full"
+                    className="h-auto w-full rounded-xl bg-[#0f1b3d] py-3 font-semibold text-white hover:bg-[#1b2a55]"
                     disabled={isSubmitting}
                     id="submit"
                   >
@@ -367,88 +356,23 @@ export function CreatePaymentPage() {
                       "Create payment"
                     )}
                   </Button>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Lock className="size-3" aria-hidden="true" />
+                    Secured by Stripe
+                  </p>
                 </CardFooter>
               </Card>
             )}
             <div>
-              <div className="w-120">
-                <div className="browser">
-                  <div className="browser-header">
-                    <div className="browser-controls">
-                      <span className="dot red"></span>
-                      <span className="dot yellow"></span>
-                      <span className="dot green"></span>
-                    </div>
-                  </div>
-                  <div className="flex h-full flex-col p-6 sm:p-8">
-                    <div className="flex flex-1 flex-col">
-                      <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/8">
-                        <div className="relative flex size-10 items-center justify-center rounded-2xl bg-background text-primary shadow-sm">
-                          <FileDown className="size-5" />
-
-                          <span className="absolute -bottom-2 -right-2 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                            <Download className="size-2" />
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="mt-7 text-center">
-                        <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                          Product name
-                        </h2>
-
-                        <div className="mx-auto mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-                          {watchAllFields.description ??
-                            "Payment link description"}
-                        </div>
-                      </div>
-
-                      <Separator className="my-8" />
-
-                      <dl className="space-y-5">
-                        <SummaryRow
-                          icon={<BadgeDollarSign className="size-4" />}
-                          label="Amount"
-                          value={`NZD $${watchAllFields.amount.toFixed(2)}`}
-                        />
-
-                        <SummaryRow
-                          icon={<Flag className="size-4" />}
-                          label="Product"
-                          value={watchAllFields.productName}
-                        />
-
-                        <SummaryRow
-                          icon={<Download className="size-4" />}
-                          label="Type"
-                          value={`Digital Download`}
-                        />
-
-                        <SummaryRow
-                          icon={<UserRound className="size-4" />}
-                          label="Seller"
-                          value={`Helen`}
-                        />
-                      </dl>
-                    </div>
-
-                    <Separator className="my-8" />
-
-                    <div className="flex gap-3">
-                      <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
-
-                      <div>
-                        <p className="text-sm font-semibold">Secure checkout</p>
-
-                        <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                          Your payment information is encrypted and securely
-                          processed by Stripe.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="browser-footer"></div>
-                </div>
+              <div className="mt-5">
+                <CustomerPreview
+                  productName={watchAllFields.productName}
+                  description={watchAllFields.description}
+                  amount={watchAllFields.amount}
+                  currency={watchAllFields.currency}
+                  downloadUrl={watchAllFields.downloadUrl}
+                  sellerName="Helen"
+                />
               </div>
               <CreatePaymentBanner />
             </div>

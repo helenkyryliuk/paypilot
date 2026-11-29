@@ -1,0 +1,24 @@
+/*
+ * Create Payment form, styled like the landing page cards.
+ * Scoped to .cp-form so the rest of the app keeps its own look.
+ * These rules target shadcn's data-slot attributes, so each field's JSX
+ * stays unchanged.
+ */
+
+.cp-form [data-slot="field-label"] {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #0b1220;
+}
+
+.cp-form [data-slot="input"],
+.cp-form [data-slot="input-group"],
+.cp-form [data-slot="select-trigger"] {
+  border-color: #e7eaf0;
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+
+.cp-form [data-slot="field-description"] {
+  font-size: 0.75rem;
+}
