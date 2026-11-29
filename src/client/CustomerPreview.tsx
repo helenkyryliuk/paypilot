@@ -1,7 +1,7 @@
 // Live preview of the public payment page the creator's customer will see.
 // It updates as the creator fills in the Create Payment form, so they know
 // exactly what they are about to share. Styled like the landing page cards.
-import { CalendarCheck, Download, Link2, Lock } from "lucide-react";
+import { Download, Lock } from "lucide-react";
 
 interface CustomerPreviewProps {
   productName: string;
@@ -10,6 +10,7 @@ interface CustomerPreviewProps {
   currency: string;
   downloadUrl: string;
   sellerName: string;
+  sellerInitials: string;
 }
 
 // Turns "Freelance Pricing Guide" into "freelance-pricing-guide" for the
@@ -29,6 +30,7 @@ export function CustomerPreview({
   currency,
   downloadUrl,
   sellerName,
+  sellerInitials,
 }: CustomerPreviewProps) {
   // The amount field can be "" while the creator is typing.
   const numericAmount = Number(amount) || 0;
@@ -41,13 +43,6 @@ export function CustomerPreview({
 
   const isDigitalDownload = downloadUrl.trim().length > 0;
   const slug = toSlug(productName) || "your-product";
-  // First letter of each word, at most two: "Helen" -> "H", "Helen Kyryliuk" -> "HK".
-  const initials = sellerName
-    .split(" ")
-    .filter(Boolean)
-    .map((word) => word[0].toUpperCase())
-    .slice(0, 2)
-    .join("");
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-[#e7eaf0] bg-white p-6 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)]">
@@ -55,18 +50,17 @@ export function CustomerPreview({
         Customer preview
       </p>
 
-      <div className="mt-3 flex items-center gap-2 rounded-full border border-[#e7eaf0] bg-[#f7f9fb] px-3 py-1.5 text-xs text-[#5b6475]">
-        <Link2 className="size-3.5 shrink-0" aria-hidden="true" />
-        <span className="truncate">paypilot-gamma.vercel.app/pay/{slug}</span>
-      </div>
-
-      <div className="mt-6 flex items-center gap-3">
+      {/* Seller row, as on the landing page: who is selling and the link
+          the creator will share. */}
+      <div className="mt-4 flex items-center gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#12a150] to-[#1683d8] text-sm font-semibold text-white">
-          {initials}
+          {sellerInitials}
         </span>
-        <div className="text-sm">
+        <div className="min-w-0 text-sm">
           <p className="font-semibold text-[#0b1220]">{sellerName}</p>
-          <p className="text-xs text-[#5b6475]">Selling on PayPilot</p>
+          <p className="truncate text-xs text-[#5b6475]">
+            paypilot.app/pay/{slug}
+          </p>
         </div>
       </div>
 
@@ -85,19 +79,12 @@ export function CustomerPreview({
         </p>
       </div>
 
-      <p className="mt-5 flex items-center gap-2 text-sm text-[#5b6475]">
-        {isDigitalDownload ? (
-          <>
-            <Download className="size-4 shrink-0 text-[#0e9a9a]" aria-hidden="true" />
-            Instant download after payment
-          </>
-        ) : (
-          <>
-            <CalendarCheck className="size-4 shrink-0 text-[#0e9a9a]" aria-hidden="true" />
-            The seller will contact you to arrange your session
-          </>
-        )}
-      </p>
+      {isDigitalDownload && (
+        <p className="mt-5 flex items-center gap-2 text-sm text-[#5b6475]">
+          <Download className="size-4 shrink-0 text-[#0e9a9a]" aria-hidden="true" />
+          Instant download after payment
+        </p>
+      )}
 
       {/* Shows the button the customer will press. Not clickable here. */}
       <div
