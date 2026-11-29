@@ -1,7 +1,16 @@
 // Live preview of the public payment page the creator's customer will see.
 // It updates as the creator fills in the Create Payment form, so they know
 // exactly what they are about to share. Styled like the landing page cards.
-import { Download, Lock } from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  BadgeDollarSign,
+  Download,
+  FileDown,
+  Flag,
+  Link2,
+  Lock,
+  UserRound,
+} from "lucide-react";
 
 interface CustomerPreviewProps {
   productName: string;
@@ -10,7 +19,6 @@ interface CustomerPreviewProps {
   currency: string;
   downloadUrl: string;
   sellerName: string;
-  sellerInitials: string;
 }
 
 // Turns "Freelance Pricing Guide" into "freelance-pricing-guide" for the
@@ -23,6 +31,11 @@ function toSlug(text: string): string {
     .replace(/^-|-$/g, "");
 }
 
+// Shows a download URL without "https://", e.g. "example.com/guide.pdf".
+function shortUrl(url: string): string {
+  return url.trim().replace(/^https?:\/\//, "");
+}
+
 export function CustomerPreview({
   productName,
   description,
@@ -30,7 +43,6 @@ export function CustomerPreview({
   currency,
   downloadUrl,
   sellerName,
-  sellerInitials,
 }: CustomerPreviewProps) {
   // The amount field can be "" while the creator is typing.
   const numericAmount = Number(amount) || 0;
@@ -43,6 +55,7 @@ export function CustomerPreview({
 
   const isDigitalDownload = downloadUrl.trim().length > 0;
   const slug = toSlug(productName) || "your-product";
+  const displayName = productName.trim() || "Your product name";
 
   return (
     <section aria-label="Checkout preview" className="w-full max-w-md">
@@ -69,43 +82,47 @@ export function CustomerPreview({
         </div>
 
         <div className="p-6">
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#12a150] to-[#1683d8] text-sm font-semibold text-white">
-              {sellerInitials}
-            </span>
-            <div className="min-w-0 text-sm">
-              <p className="font-semibold text-[#0b1220]">{sellerName}</p>
-              <p className="truncate text-xs text-[#5b6475]">
-                Selling on PayPilot
-              </p>
+          {/* Product icon: a soft brand-gradient circle with a white tile. */}
+          <div className="mx-auto grid size-24 place-items-center rounded-full bg-linear-to-br from-[#12a150]/15 to-[#1683d8]/15">
+            <div className="relative grid size-14 place-items-center rounded-2xl bg-white text-[#0e9a9a] shadow-sm">
+              <FileDown className="size-6" aria-hidden="true" />
+              {isDigitalDownload && (
+                <span className="absolute -right-2 -bottom-2 grid size-6 place-items-center rounded-full bg-linear-to-br from-[#12a150] to-[#1683d8] text-white ring-2 ring-white">
+                  <Download className="size-3.5" aria-hidden="true" />
+                </span>
+              )}
             </div>
           </div>
 
-          <div className="mt-5 rounded-2xl bg-[#f7f9fb] p-5">
-            <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-[#5b6475] ring-1 ring-[#e7eaf0]">
-              {isDigitalDownload ? "Digital download" : "Service"}
-            </span>
-            <p className="mt-3 font-semibold break-words text-[#0b1220]">
-              {productName.trim() || "Your product name"}
+          <div className="mt-5 text-center">
+            <p className="text-xl font-semibold tracking-tight break-words text-[#0b1220]">
+              {displayName}
             </p>
-            <p className="mt-1 text-sm break-words text-[#5b6475]">
+            <p className="mx-auto mt-2 max-w-xs text-sm leading-6 break-words text-[#5b6475]">
               {description.trim() ||
                 "A short description of what your customer gets."}
             </p>
-            <p className="mt-4 text-3xl font-bold tracking-tight text-[#0b1220]">
-              {formattedAmount}
-            </p>
           </div>
 
-          {isDigitalDownload && (
-            <p className="mt-5 flex items-center gap-2 text-sm text-[#5b6475]">
-              <Download
-                className="size-4 shrink-0 text-[#0e9a9a]"
-                aria-hidden="true"
-              />
-              Instant download after payment
-            </p>
-          )}
+          <dl className="mt-6 divide-y divide-[#e7eaf0] rounded-2xl bg-[#f7f9fb] px-4">
+            <PreviewRow icon={<BadgeDollarSign />} label="Amount">
+              {formattedAmount}
+            </PreviewRow>
+            <PreviewRow icon={<Flag />} label="Product">
+              {displayName}
+            </PreviewRow>
+            <PreviewRow icon={<Download />} label="Type">
+              {isDigitalDownload ? "Digital download" : "Service"}
+            </PreviewRow>
+            <PreviewRow icon={<UserRound />} label="Seller">
+              {sellerName}
+            </PreviewRow>
+            {isDigitalDownload && (
+              <PreviewRow icon={<Link2 />} label="Download">
+                <span className="text-[#0e9a9a]">{shortUrl(downloadUrl)}</span>
+              </PreviewRow>
+            )}
+          </dl>
 
           {/* Shows the button the customer will press. Not clickable here. */}
           <div
@@ -122,5 +139,32 @@ export function CustomerPreview({
         </div>
       </div>
     </section>
+  );
+}
+
+// One label/value row, with the icon in a small tinted tile like the landing
+// page feature icons.
+function PreviewRow({
+  icon,
+  label,
+  children,
+}: {
+  icon: ReactNode;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-center gap-3 py-3">
+      <span
+        aria-hidden="true"
+        className="grid size-8 shrink-0 place-items-center rounded-lg bg-linear-to-br from-[#12a150]/10 to-[#1683d8]/10 text-[#0e9a9a] [&_svg]:size-4"
+      >
+        {icon}
+      </span>
+      <dt className="text-sm text-[#5b6475]">{label}</dt>
+      <dd className="ml-auto min-w-0 truncate pl-4 text-right text-sm font-semibold text-[#0b1220]">
+        {children}
+      </dd>
+    </div>
   );
 }

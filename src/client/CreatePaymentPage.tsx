@@ -371,8 +371,7 @@ export function CreatePaymentPage() {
                   amount={watchAllFields.amount}
                   currency={watchAllFields.currency}
                   downloadUrl={watchAllFields.downloadUrl}
-                  sellerName="Helen's Studio"
-                  sellerInitials="HK"
+                  sellerName="Helen"
                 />
               </div>
               <CreatePaymentBanner />
