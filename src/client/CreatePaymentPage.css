@@ -22,26 +22,3 @@
 .cp-form [data-slot="field-description"] {
   font-size: 0.75rem;
 }
-
-/* Soft pastel wash behind the page, the same one as the landing page hero
-   (mint top left, sky blue top right, lavender bottom right), so the white
-   cards stand out. */
-.cp-page {
-  background:
-    radial-gradient(
-      ellipse 55% 70% at 0% 0%,
-      rgb(214 240 225 / 0.9),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 60% 75% at 100% 0%,
-      rgb(205 230 248),
-      transparent 75%
-    ),
-    radial-gradient(
-      ellipse 60% 70% at 100% 100%,
-      rgb(203 203 236),
-      transparent 75%
-    ),
-    linear-gradient(180deg, #f7faff, #f3f6ff);
-}

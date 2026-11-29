@@ -106,7 +106,7 @@ export function CreatePaymentPage() {
     <SidebarProvider>
       <AppSidebar pathname={location.pathname} />
       <SidebarInset>
-        <main className="cp-page min-h-svh">
+        <main>
           <h2 className="create-payment-header">
             Create Payment <Rocket className="online-payment-rocket-icon" />
           </h2>
