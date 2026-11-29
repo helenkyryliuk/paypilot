@@ -1,7 +1,15 @@
 // Live preview of the public payment page the creator's customer will see.
 // It updates as the creator fills in the Create Payment form, so they know
 // exactly what they are about to share. Styled like the landing page cards.
-import { Download, Lock } from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  BadgeDollarSign,
+  Download,
+  Flag,
+  Link2,
+  Lock,
+  UserRound,
+} from "lucide-react";
 
 interface CustomerPreviewProps {
   productName: string;
@@ -43,6 +51,7 @@ export function CustomerPreview({
 
   const isDigitalDownload = downloadUrl.trim().length > 0;
   const slug = toSlug(productName) || "your-product";
+  const displayName = productName.trim() || "Your product name";
 
   return (
     <section aria-label="Checkout preview" className="w-full max-w-md">
@@ -75,52 +84,87 @@ export function CustomerPreview({
             </span>
             <div className="min-w-0 text-sm">
               <p className="font-semibold text-[#0b1220]">{sellerName}</p>
-              <p className="truncate text-xs text-[#5b6475]">
-                Selling on PayPilot
-              </p>
+              <p className="text-xs text-[#5b6475]">Selling on PayPilot</p>
             </div>
           </div>
 
-          <div className="mt-5 rounded-2xl bg-[#f7f9fb] p-5">
-            <span className="inline-flex rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-[#5b6475] ring-1 ring-[#e7eaf0]">
-              {isDigitalDownload ? "Digital download" : "Service"}
-            </span>
-            <p className="mt-3 font-semibold break-words text-[#0b1220]">
-              {productName.trim() || "Your product name"}
+          <div className="mt-5">
+            <p className="text-lg font-semibold tracking-tight break-words text-[#0b1220]">
+              {displayName}
             </p>
-            <p className="mt-1 text-sm break-words text-[#5b6475]">
+            <p className="mt-1 text-sm leading-6 break-words text-[#5b6475]">
               {description.trim() ||
                 "A short description of what your customer gets."}
             </p>
-            <p className="mt-4 text-3xl font-bold tracking-tight text-[#0b1220]">
-              {formattedAmount}
-            </p>
           </div>
 
+          <dl className="mt-5 divide-y divide-[#e7eaf0] rounded-2xl bg-[#f7f9fb] px-4">
+            <PreviewRow icon={<BadgeDollarSign />} label="Amount">
+              {formattedAmount}
+            </PreviewRow>
+            <PreviewRow icon={<Flag />} label="Product">
+              {displayName}
+            </PreviewRow>
+            <PreviewRow icon={<Download />} label="Type">
+              {isDigitalDownload ? "Digital download" : "Service"}
+            </PreviewRow>
+            <PreviewRow icon={<UserRound />} label="Seller">
+              {sellerName}
+            </PreviewRow>
+          </dl>
+
+          {/* The link itself (a download or a booking page) is only shared
+              after payment, so the preview just says one will be provided. */}
           {isDigitalDownload && (
-            <p className="mt-5 flex items-center gap-2 text-sm text-[#5b6475]">
-              <Download
-                className="size-4 shrink-0 text-[#0e9a9a]"
-                aria-hidden="true"
-              />
-              Instant download after payment
+            <p className="mt-4 flex items-center gap-2 text-sm text-[#5b6475]">
+              <Link2 className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              Instant link provided after payment
             </p>
           )}
 
-          {/* Shows the button the customer will press. Not clickable here. */}
-          <div
-            aria-hidden="true"
-            className="mt-6 rounded-xl bg-[#0f1b3d] py-3 text-center text-sm font-semibold text-white"
-          >
-            Pay {formattedAmount}
-          </div>
+          <div className="mt-6">
+            {/* Shows the button the customer will press. Not clickable here. */}
+            <div
+              aria-hidden="true"
+              className="rounded-xl bg-[#0f1b3d] py-3 text-center text-sm font-semibold text-white"
+            >
+              Pay {formattedAmount}
+            </div>
 
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#5b6475]">
-            <Lock className="size-3" aria-hidden="true" />
-            Secure checkout powered by Stripe
-          </p>
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#5b6475]">
+              <Lock className="size-3" aria-hidden="true" />
+              Secure checkout powered by Stripe
+            </p>
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+// One label/value row, with the icon in a small tile tinted with the app's
+// primary colour (purple, like the dashboard).
+function PreviewRow({
+  icon,
+  label,
+  children,
+}: {
+  icon: ReactNode;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex items-center gap-3 py-3">
+      <span
+        aria-hidden="true"
+        className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary [&_svg]:size-4"
+      >
+        {icon}
+      </span>
+      <dt className="text-sm text-[#5b6475]">{label}</dt>
+      <dd className="ml-auto min-w-0 truncate pl-4 text-right text-sm font-semibold text-[#0b1220]">
+        {children}
+      </dd>
+    </div>
   );
 }
