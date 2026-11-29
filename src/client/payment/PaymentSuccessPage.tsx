@@ -19,7 +19,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { getPaymentConfirmation } from "@/services/paymentLinks";
 import type { PaymentConfirmation } from "../../shared/types";
-import logoUrl from "@/assets/logo.svg";
 
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLL_ATTEMPTS = 15;
@@ -159,7 +158,9 @@ function PaymentSuccessDetails({ payment }: PaymentSuccessDetailsProps) {
       <div className="mx-auto max-w-5xl">
         <header className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src={logoUrl} alt="" className="size-10" />
+            <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <span className="text-lg font-bold">P</span>
+            </div>
 
             <span className="text-2xl font-bold tracking-tight">PayPilot</span>
           </div>

@@ -9,7 +9,7 @@ export function CreatePaymentBanner() {
         <div className="absolute top-4 bottom-4 left-[15px] w-[1px] bg-gray-200 pointer-events-none"></div>
 
         <div className="relative flex items-start gap-4">
-          <div className="flex items-center justify-center w-8 h-8 rounded-full border border-primary bg-white text-primary font-medium text-sm shrink-0 z-10">
+          <div className="flex items-center justify-center w-8 h-8 rounded-full border border-purple-600 bg-white text-purple-600 font-medium text-sm shrink-0 z-10">
             1
           </div>
           <div>
@@ -23,7 +23,7 @@ export function CreatePaymentBanner() {
         </div>
 
         <div className="relative flex items-start gap-4">
-          <div className="flex items-center justify-center w-8 h-8 rounded-full border border-primary bg-white text-primary font-medium text-sm shrink-0 z-10">
+          <div className="flex items-center justify-center w-8 h-8 rounded-full border border-purple-600 bg-white text-purple-600 font-medium text-sm shrink-0 z-10">
             2
           </div>
           <div>
@@ -37,7 +37,7 @@ export function CreatePaymentBanner() {
         </div>
 
         <div className="relative flex items-start gap-4">
-          <div className="flex items-center justify-center w-8 h-8 rounded-full border border-primary bg-white text-primary font-medium text-sm shrink-0 z-10">
+          <div className="flex items-center justify-center w-8 h-8 rounded-full border border-purple-600 bg-white text-purple-600 font-medium text-sm shrink-0 z-10">
             3
           </div>
           <div>
@@ -51,7 +51,7 @@ export function CreatePaymentBanner() {
         </div>
 
         <div className="relative flex items-start gap-4">
-          <div className="flex items-center justify-center w-8 h-8 rounded-full border border-primary bg-white text-primary font-medium text-sm shrink-0 z-10">
+          <div className="flex items-center justify-center w-8 h-8 rounded-full border border-purple-600 bg-white text-purple-600 font-medium text-sm shrink-0 z-10">
             4
           </div>
           <div>

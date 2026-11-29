@@ -203,7 +203,7 @@ export function PaymentForm({ paymentLink }: PaymentFormProps) {
           <Button
             type="submit"
             size="lg"
-            className="h-14 w-full text-base shadow-sm"
+            className="h-14 w-full bg-gradient-to-r from-violet-600 to-indigo-600 text-base shadow-sm hover:from-violet-700 hover:to-indigo-700"
             disabled={!stripe || !elements || isSubmitting}
           >
             {isSubmitting ? (
