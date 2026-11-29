@@ -10,8 +10,8 @@
   --border: oklch(0.92 0.004 286.32);
   --code-bg: #f4f3ec;
   --accent: oklch(0.967 0.001 286.375);
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
+  --accent-bg: rgba(14, 154, 154, 0.1);
+  --accent-border: rgba(14, 154, 154, 0.5);
   --social-bg: rgba(244, 243, 236, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
@@ -46,11 +46,13 @@
 
   --popover-foreground: oklch(0.141 0.005 285.823);
 
-  --primary: #6c4cf1;
+  /* Brand colours, matching the landing page: navy for buttons and main
+     accents, a light teal tint for highlights. */
+  --primary: #0f1b3d;
 
   --primary-foreground: oklch(0.985 0 0);
 
-  --secondary: #f2edff;
+  --secondary: #e7f5f5;
 
   --secondary-foreground: oklch(0.21 0.006 285.885);
 
@@ -64,7 +66,7 @@
 
   --input: oklch(0.92 0.004 286.32);
 
-  --ring: oklch(0.705 0.015 286.067);
+  --ring: #0e9a9a;
 
   --chart-1: oklch(0.809 0.105 251.813);
 
@@ -86,13 +88,13 @@
 
   --sidebar-primary-foreground: oklch(0.985 0 0);
 
-  --sidebar-accent: #f2edff;
+  --sidebar-accent: #e7f5f5;
 
-  --sidebar-accent-foreground: #6c4cf1;
+  --sidebar-accent-foreground: #0b7c7c;
 
   --sidebar-border: oklch(0.92 0.004 286.32);
 
-  --sidebar-ring: oklch(0.705 0.015 286.067);
+  --sidebar-ring: #0e9a9a;
 }
 
 #root {
@@ -331,7 +333,7 @@ code {
   font-size: 0.8rem;
 }
 .menu-button {
-  background-color: #c084fc;
+  background-color: #e7f5f5;
 }
 
 .data-active\:bg-sidebar-accent {

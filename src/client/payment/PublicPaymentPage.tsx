@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Elements } from "@stripe/react-stripe-js";
 import type { StripeElementsOptions } from "@stripe/stripe-js";
-import { AlertCircle, LoaderCircle, Send, ShieldCheck } from "lucide-react";
+import { AlertCircle, LoaderCircle, ShieldCheck } from "lucide-react";
+import logoUrl from "@/assets/logo.svg";
 import { useParams } from "react-router";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -78,13 +79,11 @@ export function PublicPaymentPage() {
 
   return (
     <Elements stripe={stripePromise} options={elementsOptions}>
-      <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(109,74,255,0.09),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(99,102,241,0.08),_transparent_35%)] px-4 py-6 sm:px-6 lg:px-8">
+      <main className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(18,161,80,0.08),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(22,131,216,0.08),_transparent_35%)] px-4 py-6 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <header className="mb-6 flex items-center justify-between rounded-2xl border bg-background/90 px-5 py-4 shadow-sm backdrop-blur sm:px-8">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 rotate-[-10deg] items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Send className="size-5" />
-              </div>
+              <img src={logoUrl} alt="" className="size-10" />
 
               <span className="text-2xl font-bold tracking-tight">
                 PayPilot

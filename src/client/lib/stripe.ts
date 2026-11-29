@@ -13,7 +13,7 @@ export const payPilotAppearance: Appearance = {
   theme: "stripe",
 
   variables: {
-    colorPrimary: "#5b35f5",
+    colorPrimary: "#0f1b3d",
     colorBackground: "#ffffff",
     colorText: "#111831",
     colorDanger: "#dc2626",
@@ -32,8 +32,8 @@ export const payPilotAppearance: Appearance = {
     },
 
     ".Input:focus": {
-      borderColor: "#6d4aff",
-      boxShadow: "0 0 0 3px rgba(109, 74, 255, 0.12)",
+      borderColor: "#0e9a9a",
+      boxShadow: "0 0 0 3px rgba(14, 154, 154, 0.15)",
     },
 
     ".Input--invalid": {
@@ -53,8 +53,8 @@ export const payPilotAppearance: Appearance = {
     },
 
     ".Tab--selected": {
-      borderColor: "#6d4aff",
-      boxShadow: "0 0 0 2px rgba(109, 74, 255, 0.12)",
+      borderColor: "#0e9a9a",
+      boxShadow: "0 0 0 2px rgba(14, 154, 154, 0.15)",
     },
   },
 };
