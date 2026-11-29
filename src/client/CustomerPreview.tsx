@@ -31,11 +31,6 @@ function toSlug(text: string): string {
     .replace(/^-|-$/g, "");
 }
 
-// Shows a download URL without "https://", e.g. "example.com/guide.pdf".
-function shortUrl(url: string): string {
-  return url.trim().replace(/^https?:\/\//, "");
-}
-
 export function CustomerPreview({
   productName,
   description,
@@ -59,11 +54,7 @@ export function CustomerPreview({
   const displayName = productName.trim() || "Your product name";
 
   return (
-    // flex column so the card can stretch to the same height as the form.
-    <section
-      aria-label="Checkout preview"
-      className="flex w-full max-w-md flex-col"
-    >
+    <section aria-label="Checkout preview" className="w-full max-w-md">
       <h3 className="text-base font-semibold text-[#0b1220]">
         Checkout Preview
       </h3>
@@ -73,7 +64,7 @@ export function CustomerPreview({
 
       {/* A mock browser window, so it reads as a picture of the customer's
           page rather than something to click. */}
-      <div className="mt-4 flex flex-1 flex-col overflow-hidden rounded-3xl border border-[#e7eaf0] bg-white shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)]">
+      <div className="mt-4 overflow-hidden rounded-3xl border border-[#e7eaf0] bg-white shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)]">
         <div className="flex items-center gap-3 border-b border-[#e7eaf0] bg-[#f7f9fb] px-5 py-3">
           <div className="flex shrink-0 gap-1.5" aria-hidden="true">
             <span className="size-2.5 rounded-full bg-[#ff5f57]" />
@@ -86,7 +77,7 @@ export function CustomerPreview({
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col p-6">
+        <div className="p-6">
           <div className="flex items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#12a150] to-[#1683d8] text-sm font-semibold text-white">
               {sellerInitials}
@@ -120,16 +111,18 @@ export function CustomerPreview({
             <PreviewRow icon={<UserRound />} label="Seller">
               {sellerName}
             </PreviewRow>
-            {isDigitalDownload && (
-              <PreviewRow icon={<Link2 />} label="Download">
-                <span className="text-primary">{shortUrl(downloadUrl)}</span>
-              </PreviewRow>
-            )}
           </dl>
 
-          {/* mt-auto keeps the Pay button at the bottom of the card when
-              the card stretches to the form's height. */}
-          <div className="mt-auto pt-6">
+          {/* The link itself (a download or a booking page) is only shared
+              after payment, so the preview just says one will be provided. */}
+          {isDigitalDownload && (
+            <p className="mt-4 flex items-center gap-2 text-sm text-[#5b6475]">
+              <Link2 className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              Instant link provided after payment
+            </p>
+          )}
+
+          <div className="mt-6">
             {/* Shows the button the customer will press. Not clickable here. */}
             <div
               aria-hidden="true"

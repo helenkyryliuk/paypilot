@@ -116,10 +116,7 @@ export function CreatePaymentPage() {
             paid.
           </div>
 
-          {/* Two columns: the form (or the success card) and the preview share
-              a row, so they stretch to the same height. The "What happens
-              next" banner sits under the preview. */}
-          <div className="grid w-full grid-cols-[minmax(0,31.5rem)_minmax(0,28rem)] gap-x-4">
+          <div className="flex flex-row items-start gap-4 w-full">
             {isSubmitSuccessful && slug ? (
               <div className="max-w-xl mx-auto my-8 p-8 bg-white border border-gray-100 rounded-2xl shadow-sm font-sans">
                 <div className="flex items-start gap-3 mb-6">
@@ -366,18 +363,18 @@ export function CreatePaymentPage() {
                 </CardFooter>
               </Card>
             )}
-            <div className="mt-5 mb-9 flex">
-              <CustomerPreview
-                productName={watchAllFields.productName}
-                description={watchAllFields.description}
-                amount={watchAllFields.amount}
-                currency={watchAllFields.currency}
-                downloadUrl={watchAllFields.downloadUrl}
-                sellerName="Helen's Studio"
-                sellerInitials="HK"
-              />
-            </div>
-            <div className="col-start-2">
+            <div>
+              <div className="mt-5">
+                <CustomerPreview
+                  productName={watchAllFields.productName}
+                  description={watchAllFields.description}
+                  amount={watchAllFields.amount}
+                  currency={watchAllFields.currency}
+                  downloadUrl={watchAllFields.downloadUrl}
+                  sellerName="Helen's Studio"
+                  sellerInitials="HK"
+                />
+              </div>
               <CreatePaymentBanner />
             </div>
           </div>
