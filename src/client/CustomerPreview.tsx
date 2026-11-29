@@ -45,10 +45,7 @@ export function CustomerPreview({
   const slug = toSlug(productName) || "your-product";
 
   return (
-    <section
-      aria-label="Checkout preview"
-      className="w-full max-w-md rounded-3xl border border-[#e7eaf0] bg-white p-6 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)]"
-    >
+    <section aria-label="Checkout preview" className="w-full max-w-md">
       <h3 className="text-base font-semibold text-[#0b1220]">
         Checkout Preview
       </h3>
@@ -58,8 +55,8 @@ export function CustomerPreview({
 
       {/* A mock browser window, so it reads as a picture of the customer's
           page rather than something to click. */}
-      <div className="mt-5 overflow-hidden rounded-2xl border border-[#e7eaf0]">
-        <div className="flex items-center gap-3 border-b border-[#e7eaf0] bg-[#f7f9fb] px-4 py-2.5">
+      <div className="mt-4 overflow-hidden rounded-3xl border border-[#e7eaf0] bg-white shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)]">
+        <div className="flex items-center gap-3 border-b border-[#e7eaf0] bg-[#f7f9fb] px-5 py-3">
           <div className="flex shrink-0 gap-1.5" aria-hidden="true">
             <span className="size-2.5 rounded-full bg-[#ff5f57]" />
             <span className="size-2.5 rounded-full bg-[#febc2e]" />
@@ -71,7 +68,7 @@ export function CustomerPreview({
           </div>
         </div>
 
-        <div className="p-5">
+        <div className="p-6">
           <div className="flex items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#12a150] to-[#1683d8] text-sm font-semibold text-white">
               {sellerInitials}
