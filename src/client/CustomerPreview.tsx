@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import {
   BadgeDollarSign,
   Download,
-  FileDown,
   Flag,
   Link2,
   Lock,
@@ -19,6 +18,7 @@ interface CustomerPreviewProps {
   currency: string;
   downloadUrl: string;
   sellerName: string;
+  sellerInitials: string;
 }
 
 // Turns "Freelance Pricing Guide" into "freelance-pricing-guide" for the
@@ -43,6 +43,7 @@ export function CustomerPreview({
   currency,
   downloadUrl,
   sellerName,
+  sellerInitials,
 }: CustomerPreviewProps) {
   // The amount field can be "" while the creator is typing.
   const numericAmount = Number(amount) || 0;
@@ -58,7 +59,11 @@ export function CustomerPreview({
   const displayName = productName.trim() || "Your product name";
 
   return (
-    <section aria-label="Checkout preview" className="w-full max-w-md">
+    // flex column so the card can stretch to the same height as the form.
+    <section
+      aria-label="Checkout preview"
+      className="flex w-full max-w-md flex-col"
+    >
       <h3 className="text-base font-semibold text-[#0b1220]">
         Checkout Preview
       </h3>
@@ -68,7 +73,7 @@ export function CustomerPreview({
 
       {/* A mock browser window, so it reads as a picture of the customer's
           page rather than something to click. */}
-      <div className="mt-4 overflow-hidden rounded-3xl border border-[#e7eaf0] bg-white shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)]">
+      <div className="mt-4 flex flex-1 flex-col overflow-hidden rounded-3xl border border-[#e7eaf0] bg-white shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)]">
         <div className="flex items-center gap-3 border-b border-[#e7eaf0] bg-[#f7f9fb] px-5 py-3">
           <div className="flex shrink-0 gap-1.5" aria-hidden="true">
             <span className="size-2.5 rounded-full bg-[#ff5f57]" />
@@ -81,30 +86,28 @@ export function CustomerPreview({
           </div>
         </div>
 
-        <div className="p-6">
-          {/* Product icon: a soft brand-gradient circle with a white tile. */}
-          <div className="mx-auto grid size-24 place-items-center rounded-full bg-linear-to-br from-[#12a150]/15 to-[#1683d8]/15">
-            <div className="relative grid size-14 place-items-center rounded-2xl bg-white text-[#0e9a9a] shadow-sm">
-              <FileDown className="size-6" aria-hidden="true" />
-              {isDigitalDownload && (
-                <span className="absolute -right-2 -bottom-2 grid size-6 place-items-center rounded-full bg-linear-to-br from-[#12a150] to-[#1683d8] text-white ring-2 ring-white">
-                  <Download className="size-3.5" aria-hidden="true" />
-                </span>
-              )}
+        <div className="flex flex-1 flex-col p-6">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#12a150] to-[#1683d8] text-sm font-semibold text-white">
+              {sellerInitials}
+            </span>
+            <div className="min-w-0 text-sm">
+              <p className="font-semibold text-[#0b1220]">{sellerName}</p>
+              <p className="text-xs text-[#5b6475]">Selling on PayPilot</p>
             </div>
           </div>
 
-          <div className="mt-5 text-center">
-            <p className="text-xl font-semibold tracking-tight break-words text-[#0b1220]">
+          <div className="mt-5">
+            <p className="text-lg font-semibold tracking-tight break-words text-[#0b1220]">
               {displayName}
             </p>
-            <p className="mx-auto mt-2 max-w-xs text-sm leading-6 break-words text-[#5b6475]">
+            <p className="mt-1 text-sm leading-6 break-words text-[#5b6475]">
               {description.trim() ||
                 "A short description of what your customer gets."}
             </p>
           </div>
 
-          <dl className="mt-6 divide-y divide-[#e7eaf0] rounded-2xl bg-[#f7f9fb] px-4">
+          <dl className="mt-5 divide-y divide-[#e7eaf0] rounded-2xl bg-[#f7f9fb] px-4">
             <PreviewRow icon={<BadgeDollarSign />} label="Amount">
               {formattedAmount}
             </PreviewRow>
@@ -119,31 +122,35 @@ export function CustomerPreview({
             </PreviewRow>
             {isDigitalDownload && (
               <PreviewRow icon={<Link2 />} label="Download">
-                <span className="text-[#0e9a9a]">{shortUrl(downloadUrl)}</span>
+                <span className="text-primary">{shortUrl(downloadUrl)}</span>
               </PreviewRow>
             )}
           </dl>
 
-          {/* Shows the button the customer will press. Not clickable here. */}
-          <div
-            aria-hidden="true"
-            className="mt-6 rounded-xl bg-[#0f1b3d] py-3 text-center text-sm font-semibold text-white"
-          >
-            Pay {formattedAmount}
-          </div>
+          {/* mt-auto keeps the Pay button at the bottom of the card when
+              the card stretches to the form's height. */}
+          <div className="mt-auto pt-6">
+            {/* Shows the button the customer will press. Not clickable here. */}
+            <div
+              aria-hidden="true"
+              className="rounded-xl bg-[#0f1b3d] py-3 text-center text-sm font-semibold text-white"
+            >
+              Pay {formattedAmount}
+            </div>
 
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#5b6475]">
-            <Lock className="size-3" aria-hidden="true" />
-            Secure checkout powered by Stripe
-          </p>
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[#5b6475]">
+              <Lock className="size-3" aria-hidden="true" />
+              Secure checkout powered by Stripe
+            </p>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-// One label/value row, with the icon in a small tinted tile like the landing
-// page feature icons.
+// One label/value row, with the icon in a small tile tinted with the app's
+// primary colour (purple, like the dashboard).
 function PreviewRow({
   icon,
   label,
@@ -157,7 +164,7 @@ function PreviewRow({
     <div className="flex items-center gap-3 py-3">
       <span
         aria-hidden="true"
-        className="grid size-8 shrink-0 place-items-center rounded-lg bg-linear-to-br from-[#12a150]/10 to-[#1683d8]/10 text-[#0e9a9a] [&_svg]:size-4"
+        className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary [&_svg]:size-4"
       >
         {icon}
       </span>
