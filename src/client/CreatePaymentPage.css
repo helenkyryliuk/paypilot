@@ -19,6 +19,17 @@
   box-shadow: none;
 }
 
+/*
+ * An input joined to a button in a ButtonGroup (the Checkout URL and its copy
+ * button) keeps square right corners, so the two read as one control.
+ * Needed because the rule above is plain CSS, which beats Tailwind's layered
+ * classes, so it would otherwise undo ButtonGroup's rounded-r-none.
+ */
+.cp-form [data-slot="button-group"] > [data-slot="input"] {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
 .cp-form [data-slot="field-description"] {
   font-size: 0.75rem;
 }
