@@ -18,6 +18,10 @@ jobs:
     #   github.event.pull_request.user.login == 'new-developer' ||
     #   github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
 
+    # Skip when a bot (such as the Claude agent) pushed the commits: the action
+    # refuses bot-triggered runs anyway, and a human reviews agent work.
+    if: github.event.sender.type != 'Bot'
+
     runs-on: ubuntu-latest
     permissions:
       contents: read
