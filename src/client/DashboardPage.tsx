@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import {
-  Check,
-  Copy,
-  ExternalLink,
-  House,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { ExternalLink, House, Plus, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -30,6 +23,7 @@ import {
 } from "@/components/ui/table";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar.tsx";
+import { CopyLinkButton } from "./CopyLinkButton.tsx";
 import {
   deletePaymentLink,
   getPaymentLinks,
@@ -43,31 +37,6 @@ function formatAmount(amountInCents: number, currency: string): string {
     style: "currency",
     currency: currency.toUpperCase(),
   }).format(amountInCents / 100);
-}
-
-function CopyLinkButton({ value }: { value: string }) {
-  const [copied, setCopied] = useState(false);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error("Failed to copy text: ", err);
-    }
-  }
-
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={handleCopy}
-      aria-label={copied ? "Copied" : "Copy link"}
-    >
-      {copied ? <Check className="text-green-600" /> : <Copy />}
-    </Button>
-  );
 }
 
 export function DashboardPage() {

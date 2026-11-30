@@ -37,8 +37,9 @@ import { Button } from "@/components/ui/button";
 import { FieldSet } from "@/components/ui/field";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar.tsx";
+import { CopyLinkButton } from "./CopyLinkButton.tsx";
 import { useState } from "react";
-import { Rocket, Copy, Check, Link, ExternalLink, Lock } from "lucide-react";
+import { Rocket, Link, ExternalLink, Lock } from "lucide-react";
 import { createPaymentLink } from "../api/paymentLinks.api.ts";
 import ReactCountryFlag from "react-country-flag";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -68,7 +69,6 @@ type FormValues = z.infer<typeof formSchema>;
 
 export function CreatePaymentPage() {
   const [slug, setSlug] = useState<string>();
-  const [copied, setCopied] = useState(false);
   const location = useLocation();
 
   const {
@@ -101,20 +101,8 @@ export function CreatePaymentPage() {
 
   const pnCreateAnotherPaymentLink = () => {
     setSlug("");
-    setCopied(false);
   };
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        `${window.location.origin}/pay/${slug}`,
-      );
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error("Failed to copy text: ", err);
-    }
-  };
   const watchAllFields = watch();
   return (
     <SidebarProvider>
@@ -155,14 +143,11 @@ export function CreatePaymentPage() {
                   </label>
                   <ButtonGroup className="w-full">
                     <Input value={`${window.location.origin}/pay/${slug}`} readOnly />
-                    <Button
-                      type="button"
+                    <CopyLinkButton
+                      value={`${window.location.origin}/pay/${slug}`}
+                      label="Copy checkout URL"
                       variant="outline"
-                      onClick={handleCopy}
-                      aria-label={copied ? "Copied" : "Copy checkout URL"}
-                    >
-                      {copied ? <Check className="text-green-600" /> : <Copy />}
-                    </Button>
+                    />
                   </ButtonGroup>
                 </div>
                 <a
