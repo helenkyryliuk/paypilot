@@ -153,21 +153,27 @@ export function CreatePaymentPage() {
                     />
                   </ButtonGroup>
                 </div>
+                {/* Main action (navy): see the page the customer will pay on. */}
                 <a
                   href={`/pay/${slug}`}
                   // cn() merges the classes so these override the button's
-                  // defaults (border-transparent, rounded-lg, h-8).
+                  // defaults (purple, rounded-lg, h-8). The default variant
+                  // gives links their own hover ([a]:hover:), so we override
+                  // that one too.
                   className={cn(
-                    buttonVariants({ variant: "outline" }),
-                    "h-auto w-full rounded-xl border-[#d8deea] py-3 font-semibold",
+                    buttonVariants(),
+                    "h-auto w-full rounded-xl bg-[#0f1b3d] py-3 font-semibold text-white [a]:hover:bg-[#1b2a55]",
                   )}
                   target="_blank"
                   rel="noreferrer"
                 >
                   Open Checkout <ExternalLink />
                 </a>
+                {/* Second action: the app's soft purple (the same pair as the
+                    link icon above), so it reads as less important than navy. */}
                 <Button
-                  className="mt-3 h-auto w-full rounded-xl bg-[#0f1b3d] py-3 font-semibold text-white hover:bg-[#1b2a55]"
+                  variant="secondary"
+                  className="mt-3 h-auto w-full rounded-xl py-3 font-semibold text-primary hover:bg-primary/15"
                   onClick={pnCreateAnotherPaymentLink}
                 >
                   Create another payment link
