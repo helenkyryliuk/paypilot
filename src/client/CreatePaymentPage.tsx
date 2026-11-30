@@ -38,6 +38,7 @@ import { FieldSet } from "@/components/ui/field";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar.tsx";
 import { CopyLinkButton } from "./CopyLinkButton.tsx";
+import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Rocket, Link, ExternalLink, Lock } from "lucide-react";
 import { createPaymentLink } from "../api/paymentLinks.api.ts";
@@ -120,7 +121,9 @@ export function CreatePaymentPage() {
 
           <div className="flex flex-row items-start gap-4 w-full">
             {isSubmitSuccessful && slug ? (
-              <div className="max-w-xl mx-auto my-8 p-8 bg-white border border-gray-100 rounded-2xl shadow-sm font-sans">
+              // Same card style as the form (see the Card below), so both states
+              // of the page look the same.
+              <div className="cp-form m-7 mt-5 mb-9 w-full rounded-3xl border border-[#e7eaf0] bg-white p-6 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)] sm:max-w-md">
                 <div className="flex items-start gap-3 mb-6">
                   <div className="flex">
                     <div className="icon-circle-wrapper">
@@ -138,7 +141,7 @@ export function CreatePaymentPage() {
                 </div>
 
                 <div className="mb-5">
-                  <label className="block text-xs font-bold text-gray-900  tracking-wide mb-2">
+                  <label className="mb-2 block text-xs font-medium text-[#0b1220]">
                     Checkout URL
                   </label>
                   <ButtonGroup className="w-full">
@@ -152,14 +155,19 @@ export function CreatePaymentPage() {
                 </div>
                 <a
                   href={`/pay/${slug}`}
-                  className={`${buttonVariants({ variant: "outline" })} w-full link`}
+                  // cn() merges the classes so these override the button's
+                  // defaults (border-transparent, rounded-lg, h-8).
+                  className={cn(
+                    buttonVariants({ variant: "outline" }),
+                    "h-auto w-full rounded-xl border-[#d8deea] py-3 font-semibold",
+                  )}
                   target="_blank"
                   rel="noreferrer"
                 >
                   Open Checkout <ExternalLink />
                 </a>
                 <Button
-                  className="w-full mt-5"
+                  className="mt-3 h-auto w-full rounded-xl bg-[#0f1b3d] py-3 font-semibold text-white hover:bg-[#1b2a55]"
                   onClick={pnCreateAnotherPaymentLink}
                 >
                   Create another payment link
