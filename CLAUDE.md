@@ -33,3 +33,12 @@ pays through Stripe, and the payment shows up in the creator's dashboard.
 4. **Do not change** `prisma/schema.prisma`, migrations, `vercel.json`, environment variables, or dependencies without asking first in the issue.
 5. **Never add secrets**, keys, or `.env` files to the repo.
 6. If the issue is unclear, ask a question in the issue instead of guessing.
+
+## Fixing errors reported by Rollbar
+
+Rollbar watches the live app and opens a GitHub issue for each new error, with the error message, the stack trace and the request that failed. A human starts you on one by commenting `@claude`.
+
+1. **Find the root cause first.** Read the stack trace and the code it points to. In the PR description, say what caused the error and how the fix stops it.
+2. **Fix the cause, not the report.** Don't silence the error (for example with an empty `catch`, or by no longer reporting it) to make it disappear from Rollbar.
+3. **Payment code is still off limits** (rule 3). If the cause is there, comment on the issue with what you found and what you would change.
+4. **CI must pass.** The CI check runs lint and build on your PR. A human reviews it only once CI is green.

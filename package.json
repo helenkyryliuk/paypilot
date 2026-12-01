@@ -37,6 +37,7 @@
     "react-hook-form": "^7.84.0",
     "react-router": "^8.3.0",
     "recharts": "^3.8.1",
+    "rollbar": "^4.2.1",
     "shadcn": "^4.7.0",
     "stripe": "^22.1.1",
     "tailwind-merge": "^3.6.0",

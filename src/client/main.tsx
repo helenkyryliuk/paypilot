@@ -1,3 +1,5 @@
+// First, so it can report errors from everything below.
+import "./lib/errorReporting.ts";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Navigate } from "react-router";

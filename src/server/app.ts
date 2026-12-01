@@ -5,6 +5,7 @@ import "dotenv/config";
 import express from "express";
 import Stripe from "stripe";
 import { prisma } from "./lib/prisma.js";
+import { errorHandler, reportError } from "./lib/errorReporting.js";
 import paymentLinkRoutes from "./routes/paymentLinks.routes.js";
 import { handlePaymentIntentSucceeded } from "./controllers/payments.controller.js";
 
@@ -87,7 +88,7 @@ app.use(express.json()); // Essential to read incoming JSON if needed
 
 app.use("/api/payment-links", paymentLinkRoutes);
 
-app.get("/api/health/db", async (_request, response) => {
+app.get("/api/health/db", async (request, response) => {
   try {
     const userCount = await prisma.user.count();
 
@@ -97,7 +98,7 @@ app.get("/api/health/db", async (_request, response) => {
       userCount,
     });
   } catch (error) {
-    console.error("Database health check failed:", error);
+    await reportError("Database health check failed:", error, request);
 
     response.status(500).json({
       success: false,
@@ -105,5 +106,8 @@ app.get("/api/health/db", async (_request, response) => {
     });
   }
 });
+
+// Must stay last: it handles errors from every route above.
+app.use(errorHandler);
 
 export default app;
