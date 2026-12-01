@@ -1,0 +1,38 @@
+name: CI
+
+# Checks every pull request (including the ones the Claude agent opens) and
+# every push to main. A PR is only ready for human review once this is green:
+# we don't take the agent's word that its code builds.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only: this workflow only checks code, it never writes to the repo.
+permissions:
+  contents: read
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # `npm ci` installs exactly what package-lock.json lists. It also runs
+      # `prisma generate` (postinstall), which needs no database.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Type-checks the whole project (client and server), then builds the app.
+      - name: Build
+        run: npm run build
