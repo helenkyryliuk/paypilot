@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
+import { reportError } from "../lib/errorReporting.js";
 
 interface CreatePaymentLinkBody {
   productName: string;
@@ -63,7 +64,7 @@ export async function createPaymentLink(
 
     response.status(201).json(paymentLink);
   } catch (error) {
-    console.error("Create payment link error:", error);
+    await reportError("Create payment link error:", error, request);
 
     response.status(500).json({
       message: "Unable to create payment link",
@@ -72,7 +73,7 @@ export async function createPaymentLink(
 }
 
 export async function getPaymentLinks(
-  _request: Request,
+  request: Request,
   response: Response,
 ): Promise<void> {
   try {
@@ -106,7 +107,7 @@ export async function getPaymentLinks(
 
     response.json(result);
   } catch (error) {
-    console.error("Get payment links error:", error);
+    await reportError("Get payment links error:", error, request);
 
     response.status(500).json({
       message: "Unable to load payment links",
@@ -141,7 +142,7 @@ export async function getPaymentLinkBySlug(
 
     response.json(paymentLink);
   } catch (error) {
-    console.error("Get payment link error:", error);
+    await reportError("Get payment link error:", error, request);
 
     response.status(500).json({
       message: "Unable to load the payment link",
@@ -165,7 +166,7 @@ export async function updatePaymentLinkStatus(
 
     response.json(paymentLink);
   } catch (error) {
-    console.error("Update payment link error:", error);
+    await reportError("Update payment link error:", error, request);
 
     response.status(500).json({
       message: "Unable to update the payment link",
@@ -186,7 +187,7 @@ export async function deletePaymentLink(
 
     response.status(204).send();
   } catch (error) {
-    console.error("Delete payment link error:", error);
+    await reportError("Delete payment link error:", error, request);
 
     response.status(500).json({
       message: "Unable to delete the payment link",
