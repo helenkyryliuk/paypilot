@@ -44,12 +44,19 @@ export async function createPaymentLink(
       return;
     }
 
+    if (typeof currency !== "string" || !currency.trim()) {
+      response.status(400).json({
+        message: "Currency is required",
+      });
+      return;
+    }
+
     const paymentLink = await prisma.paymentLink.create({
       data: {
         productName: productName.trim(),
         description: description?.trim() || null,
         amount,
-        currency: currency.toLowerCase(),
+        currency: currency.trim().toLowerCase(),
         downloadUrl: downloadUrl?.trim() || null,
         slug: createSlug(productName),
 
