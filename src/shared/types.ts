@@ -41,3 +41,18 @@ export type PaymentConfirmation = {
   downloadUrl: string | null;
   supportEmail: string;
 };
+
+export interface PaymentLink {
+  id: string;
+  productName: string;
+  description: string | null;
+  amount: number;
+  currency: string;
+  slug: string;
+  downloadUrl: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  totalPayments?: number;
+  revenue?: number;
+}
