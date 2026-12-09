@@ -6,26 +6,48 @@
 // first, each with totalPayments and revenue (successful payments only).
 // Amounts are in cents.
 import type { McpServer } from "@modelcontextprotocol/server";
-import { apiGet } from "../api.ts";
-import type { PaymentLink } from "../../shared/types.ts";
+import { apiGet } from "../api.js";
+import type { PaymentLink } from "../../shared/types.js";
 
 export function registerListPaymentLinks(server: McpServer): void {
   server.registerTool(
     "list_payment_links",
     {
-      // TODO(Helen): write the description. Together with the name, it's
-      // all the AI reads to decide when to call this tool.
-      description:
-        "list_payment_links returns a list of payment links with newest first order each with totalPayments and revenue (successful payments only). Amounts are in cents.",
+      description: `Returns a list of payment links with all time totalPayments and revenue (successful payments only). Amounts are in cents. Answers  questions: Which link earns the most? How many sales each product has? Which link brought the highest revenue? Which link brought the lowest revenue? Which links are most popular? Which links are least popular? Which links are revenue generators? It can't answer "this month" or questions about a period.`,
     },
     async () => {
-      // TODO(Helen): fetch the links with apiGet from ../api.js, and return
-      // them as the tool result.
+      const response = await apiGet<PaymentLink[]>("/api/payment-links");
 
-      const response = await apiGet<PaymentLink[]>("api/payment-links");
-
-      return { content: [{ type: "text", text: response.join("\n") }] };
-      throw new Error("list_payment_links is not written yet");
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              response.map(
+                ({
+                  productName,
+                  slug,
+                  amount,
+                  currency,
+                  isActive,
+                  totalPayments,
+                  revenue,
+                }) => {
+                  return {
+                    productName,
+                    slug,
+                    amount,
+                    currency,
+                    isActive,
+                    totalPayments,
+                    revenue,
+                  };
+                },
+              ),
+            ),
+          },
+        ],
+      };
     },
   );
 }

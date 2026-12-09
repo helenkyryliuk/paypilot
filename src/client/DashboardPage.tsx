@@ -28,9 +28,9 @@ import {
   deletePaymentLink,
   getPaymentLinks,
   updatePaymentLinkStatus,
-  type PaymentLink,
 } from "../api/paymentLinks.api.ts";
 import { isDemoMode } from "./lib/featureFlags.ts";
+import { type PaymentLink } from "../shared/types.ts";
 
 function formatAmount(amountInCents: number, currency: string): string {
   return new Intl.NumberFormat(undefined, {
