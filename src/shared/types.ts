@@ -1,3 +1,5 @@
+import { string } from "zod";
+
 export type PublicPaymentLink = {
   id: string;
   slug: string;
@@ -55,4 +57,17 @@ export interface PaymentLink {
   updatedAt: string;
   totalPayments?: number;
   revenue?: number;
+}
+
+export interface RevenueSummary {
+  filters: {
+    from: string | null;
+    to: string | null;
+    timeZone: string;
+    link: string | null;
+  };
+  currency: string;
+  revenue: number;
+  payments: number;
+  averagePayment: number;
 }

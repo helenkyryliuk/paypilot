@@ -13,38 +13,35 @@ export function registerListPaymentLinks(server: McpServer): void {
   server.registerTool(
     "list_payment_links",
     {
-      description: `Returns a list of payment links with all time totalPayments and revenue (successful payments only). Amounts are in cents. Answers  questions: Which link earns the most? How many sales each product has? Which link brought the highest revenue? Which link brought the lowest revenue? Which links are most popular? Which links are least popular? Which links are revenue generators? It can't answer "this month" or questions about a period.`,
+      description: `Returns a list of payment links with all time totalPayments and revenue (successful payments only). Amounts are in cents. Answers questions: Which link earns the most? How many sales each product has? For a period, use get_revenue_summary.`,
     },
     async () => {
       const response = await apiGet<PaymentLink[]>("/api/payment-links");
+      const list = response.map(
+        ({
+          productName,
+          slug,
+          amount,
+          currency,
+          isActive,
+          totalPayments,
+          revenue,
+        }) => ({
+          productName,
+          slug,
+          amount,
+          currency,
+          isActive,
+          totalPayments,
+          revenue,
+        }),
+      );
 
       return {
         content: [
           {
             type: "text",
-            text: JSON.stringify(
-              response.map(
-                ({
-                  productName,
-                  slug,
-                  amount,
-                  currency,
-                  isActive,
-                  totalPayments,
-                  revenue,
-                }) => {
-                  return {
-                    productName,
-                    slug,
-                    amount,
-                    currency,
-                    isActive,
-                    totalPayments,
-                    revenue,
-                  };
-                },
-              ),
-            ),
+            text: JSON.stringify(list),
           },
         ],
       };

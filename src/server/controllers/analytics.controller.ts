@@ -114,7 +114,9 @@ function startOfDay(date: string): Date {
   // The offset depends on the date (daylight saving), so guess with the
   // offset at midnight UTC, then check the offset at the guessed moment. The
   // second step corrects the guess on the days the clocks change.
-  const guess = new Date(`${date}T00:00:00${utcOffset(new Date(`${date}T00:00:00Z`))}`);
+  const guess = new Date(
+    `${date}T00:00:00${utcOffset(new Date(`${date}T00:00:00Z`))}`,
+  );
 
   return new Date(`${date}T00:00:00${utcOffset(guess)}`);
 }
@@ -172,8 +174,7 @@ async function paymentFilter(
 // ---- Endpoints ----
 
 // GET /api/analytics/revenue?from=2026-11-01&to=2026-11-30&link=<slug>
-// Revenue from successful payments in a period (all time without dates),
-// with one total per currency: adding NZD to USD would give a wrong number.
+// Revenue from successful payments between two dates. With no dates, it covers all time
 export async function getRevenueSummary(
   request: Request,
   response: Response,
@@ -194,26 +195,12 @@ export async function getRevenueSummary(
       return;
     }
 
-    const groups = await prisma.payment.groupBy({
-      by: ["currency"],
-      where,
+    const result = await prisma.payment.aggregate({
+      where: { ...where, currency: "nzd" },
       _sum: { amount: true },
       _count: { _all: true },
-      orderBy: { currency: "asc" },
     });
-
-    const totals = groups.map((group) => {
-      const revenue = group._sum.amount ?? 0;
-      const payments = group._count._all;
-
-      return {
-        currency: group.currency,
-        revenue,
-        payments,
-        averagePayment: Math.round(revenue / payments),
-      };
-    });
-
+    const revenue = result._sum.amount ?? 0;
     response.json({
       filters: {
         from: query.from ?? null,
@@ -221,8 +208,12 @@ export async function getRevenueSummary(
         timeZone: TIME_ZONE,
         link: query.link ?? null,
       },
-      // Empty when there were no successful payments in the period.
-      totals,
+
+      currency: "nzd",
+      revenue: revenue,
+      payments: result._count._all,
+      averagePayment:
+        result._count._all > 0 ? Math.round(revenue / result._count._all) : 0,
     });
   } catch (error) {
     await reportError("Get revenue summary error:", error, request);
