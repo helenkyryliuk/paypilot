@@ -174,7 +174,7 @@ async function paymentFilter(
 // ---- Endpoints ----
 
 // GET /api/analytics/revenue?from=2026-11-01&to=2026-11-30&link=<slug>
-// Revenue from successful payments between two dates. With no dates, it covers all time
+// Revenue from successful payments between two dates. With no dates, it covers all time.
 export async function getRevenueSummary(
   request: Request,
   response: Response,
@@ -201,6 +201,7 @@ export async function getRevenueSummary(
       _count: { _all: true },
     });
     const revenue = result._sum.amount ?? 0;
+    const payments = result._count._all;
     response.json({
       filters: {
         from: query.from ?? null,
@@ -210,10 +211,9 @@ export async function getRevenueSummary(
       },
 
       currency: "nzd",
-      revenue: revenue,
-      payments: result._count._all,
-      averagePayment:
-        result._count._all > 0 ? Math.round(revenue / result._count._all) : 0,
+      revenue,
+      payments,
+      averagePayment: payments > 0 ? Math.round(revenue / payments) : 0,
     });
   } catch (error) {
     await reportError("Get revenue summary error:", error, request);

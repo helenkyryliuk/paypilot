@@ -1,5 +1,3 @@
-import { string } from "zod";
-
 export type PublicPaymentLink = {
   id: string;
   slug: string;

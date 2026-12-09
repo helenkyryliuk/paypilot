@@ -8,6 +8,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { registerListPaymentLinks } from "./tools/listPaymentLinks.js";
+import { registerGetRevenueSummary } from "./tools/getRevenueSummary.js";
 
 // serveStdio calls this to create the server for a connection.
 function createServer(): McpServer {
@@ -20,6 +21,7 @@ function createServer(): McpServer {
 
   // Each tool lives in its own file under tools/ and registers itself here.
   registerListPaymentLinks(server);
+  registerGetRevenueSummary(server);
 
   return server;
 }
