@@ -151,7 +151,7 @@ export function DashboardPage() {
             <div className="flex flex-wrap items-center gap-3 xl:shrink-0">
               <RangePicker value={days} onChange={handleRangeChange} />
               <Link to="/create-payment" className="dash-button">
-                <Plus className="size-4" aria-hidden="true" /> Create link
+                <Plus className="size-4" aria-hidden="true" /> Add product
               </Link>
             </div>
           </section>

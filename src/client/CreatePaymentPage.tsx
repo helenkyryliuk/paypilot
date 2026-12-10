@@ -111,7 +111,7 @@ export function CreatePaymentPage() {
       <SidebarInset>
         <main>
           <h2 className="create-payment-header">
-            Create Payment <Rocket className="online-payment-rocket-icon" />
+            Create Product <Rocket className="online-payment-rocket-icon" />
           </h2>
 
           <div className="create-payment-description">
@@ -371,7 +371,7 @@ export function CreatePaymentPage() {
                     {isSubmitting ? (
                       <div className="spinner" id="spinner"></div>
                     ) : (
-                      "Create payment"
+                      "Create product"
                     )}
                   </Button>
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground">

@@ -114,10 +114,10 @@ export function PaymentLinksPage() {
       <SidebarInset>
         <main>
           <h2 className="create-payment-header">
-            Payment Links <Link2 className="online-payment-rocket-icon" />
+            Your Products <Link2 className="online-payment-rocket-icon" />
           </h2>
           <div className="create-payment-description">
-            All your payment links, their status and how much they have earned.
+            All your products, their status and how much they have earned.
           </div>
 
           <div className="m-7 mt-5 flex flex-col gap-4">
@@ -162,7 +162,7 @@ export function PaymentLinksPage() {
             ) : (
               <Card>
                 <CardHeader>
-                  <CardTitle>Payment links</CardTitle>
+                  <CardTitle>Your products</CardTitle>
                   <CardDescription>
                     Payments and revenue include completed payments only.
                   </CardDescription>
