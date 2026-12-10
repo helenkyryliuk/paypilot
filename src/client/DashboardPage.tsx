@@ -60,9 +60,9 @@ interface OverviewData {
 // Payment Links.
 export function DashboardPage() {
   const location = useLocation();
-  // 90 days by default: the demo's sample payments cover the 90 days before
-  // they were added, so a shorter default could look empty.
-  const [days, setDays] = useState<RangeDays>(90);
+  // 30 days by default: long enough to be a fair comparison with the 30
+  // days before.
+  const [days, setDays] = useState<RangeDays>(30);
   const [period, setPeriod] = useState<PeriodData | null>(null);
   const [isPeriodLoading, setIsPeriodLoading] = useState(true);
   const [overview, setOverview] = useState<OverviewData | null>(null);
