@@ -8,29 +8,9 @@
  *   class selectors here instead.
  */
 
+/* The brand colours (--brand-gradient, --button, --ink...) live in index.css,
+   so the dashboard can use them too. */
 .landing {
-  /* Brand gradient: green -> teal -> blue. Slightly darker than the original
-     reference so it stays readable (>= 3:1 contrast) on a white background. */
-  --brand-green: #12a150;
-  --brand-teal: #0e9a9a;
-  --brand-blue: #1683d8;
-  --brand-gradient: linear-gradient(
-    90deg,
-    var(--brand-green),
-    var(--brand-teal),
-    var(--brand-blue)
-  );
-
-  /* Solid colour for buttons, so the gradient stays a highlight for text.
-     Change this one line to try another colour. */
-  --button: #0f1b3d;
-  --button-hover: #1b2a55;
-
-  --ink: #0b1220;
-  --ink-muted: #5b6475;
-  --line: #e7eaf0;
-  --surface: #f7f9fb;
-
   color: var(--ink-muted);
   font-size: 16px;
   letter-spacing: normal;

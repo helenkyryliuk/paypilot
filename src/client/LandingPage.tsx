@@ -60,7 +60,7 @@ const features = [
   {
     icon: LayoutDashboard,
     title: "Creator dashboard",
-    text: "See every link with its status, number of payments and revenue in one table.",
+    text: "See revenue per day, your best-selling links and the latest payments at a glance.",
   },
   {
     icon: ChartNoAxesCombined,

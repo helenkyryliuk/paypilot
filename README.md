@@ -12,7 +12,13 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 
 [![PayPilot landing page](docs/landing-page.png)](https://paypilot-nz.vercel.app)
 
+**Dashboard**: revenue, payments and the best-selling links for the last 7, 30 or 90 days, with the latest payments below:
+
 ![PayPilot demo dashboard](docs/demo-dashboard.png)
+
+**Payment links**, each with its status, completed payments and revenue:
+
+![Payment links page](docs/payment-links.png)
 
 **Create a payment link**, with a live checkout preview of what the customer will see:
 
@@ -29,8 +35,9 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 ### Working now
 
 - Public landing page
-- **Creator dashboard**: every payment link with its status, number of completed payments and revenue
-- **Create payment links** with a unique, shareable public URL, then copy or open them from the dashboard
+- **Creator dashboard**: revenue, successful payments and average payment for the last 7, 30 or 90 days (compared with the period before), revenue per day as a chart, the best-selling links and the latest payments of every status
+- **Payment links page**: every payment link with its status, number of completed payments and revenue
+- **Create payment links** with a unique, shareable public URL, then copy or open them from the Payment Links page
 - **Public payment page** with Stripe Payment Element (card details go straight to Stripe, never to PayPilot)
 - **Stripe webhook** that verifies every event's signature before recording a payment as succeeded
 - **Payment confirmation page** that waits for the webhook, then shows the receipt (and the download link for digital products)
@@ -351,8 +358,8 @@ VITE_STRIPE_PUBLISHABLE_KEY=your_stripe_test_publishable_key
 # Local development always has the app on.
 # VITE_APP_ENABLED=true
 
-# Optional: demo mode hides editing and deleting links in the dashboard and
-# blocks them in the API (read by both the frontend and the server).
+# Optional: demo mode hides editing and deleting links on the Payment Links
+# page and blocks them in the API (read by both the frontend and the server).
 # VITE_DEMO_MODE=true
 ```
 
@@ -434,7 +441,8 @@ PayPilot is deployed on **Vercel**, and every push to `main` deploys automatical
 
 ```text
 /                    Landing page
-/dashboard           Payment links dashboard
+/dashboard           Dashboard: sales totals, charts and recent payments
+/payment-links       All payment links
 /create-payment      Create a payment link
 /analytics           Analytics (coming soon)
 /pay/:slug           Public payment page
@@ -442,6 +450,10 @@ PayPilot is deployed on **Vercel**, and every push to `main` deploys automatical
 ```
 
 ### Dashboard
+
+See revenue, payments and the best-selling links for the last 7, 30 or 90 days, revenue per day as a chart, and the latest payments with their status. Times are in New Zealand time.
+
+### Payment Links
 
 See every payment link with its status, completed payments and revenue, and copy or open each link.
 

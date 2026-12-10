@@ -1,0 +1,186 @@
+/*
+ * Dashboard styles, in the landing page's look: the brand gradient for
+ * highlights, navy for the main button, white cards with thin borders. The
+ * colours (--brand-teal, --ink, --line...) are defined in index.css.
+ * Layout uses Tailwind classes in the components. Headings are styled with
+ * class selectors because index.css styles h1/h2 globally.
+ */
+
+.dashboard {
+  color: var(--ink-muted);
+  background: var(--surface);
+  min-height: 100%;
+}
+
+/* Top banner: the landing hero's pastel wash (.lp-hero-glow) in a card. */
+.dash-hero {
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 1.75rem;
+}
+
+.dashboard .dash-title {
+  margin: 0.375rem 0 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.dash-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(11 18 32 / 0.04);
+}
+
+.dashboard .dash-card-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* The tile is a size container (the @container class on it), so the number
+   can shrink with the tile's width (14cqi = 14% of it) and a large total
+   like NZ$12,345.00 still fits on a narrow screen. It never grows past
+   1.75rem. */
+.dash-stat-value {
+  font-size: min(1.75rem, 14cqi);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Up and down changes; an arrow always goes with the colour. */
+.dash-change-up {
+  color: #0b7a3b;
+}
+
+.dash-change-down {
+  color: #b42318;
+}
+
+/* The navy button from the landing page. */
+.dash-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.5rem;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  background: var(--button);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 150ms;
+}
+
+.dash-button:hover {
+  background: var(--button-hover);
+}
+
+.dash-button:focus-visible,
+.dash-range button:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+/* Date range picker: a row of pill buttons, the chosen one in navy. */
+.dash-range {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.dash-range button {
+  height: 2.125rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.dash-range button:hover {
+  color: var(--ink);
+}
+
+.dash-range button[aria-pressed="true"] {
+  background: var(--button);
+  color: #fff;
+}
+
+/* Revenue by link: a light track with a teal bar inside. */
+.dash-bar-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #eef1f5;
+  overflow: hidden;
+}
+
+.dash-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand-teal);
+}
+
+/* The chart's hover box. */
+.dash-tooltip {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(11 18 32 / 0.08);
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+/* Payment status pills. Each colour pair keeps at least 4.5:1 contrast. */
+.dash-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dash-status-succeeded {
+  background: #e7f6ee;
+  color: #0b7a3b;
+}
+
+.dash-status-failed {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.dash-status-pending {
+  background: #fff4e0;
+  color: #8a5300;
+}
+
+.dash-status-processing {
+  background: #e8f1fb;
+  color: #1661a5;
+}
+
+.dash-status-canceled {
+  background: #f1f2f4;
+  color: #4f5869;
+}
