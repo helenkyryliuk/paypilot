@@ -12,17 +12,30 @@
   min-height: 100%;
 }
 
-/* Top banner: the landing hero's pastel wash (.lp-hero-glow) in a card. */
+/* Top banner: the green-to-blue glow from the top of the landing page
+   hero (.lp-hero-glow), without its lilac bottom corner. */
 .dash-hero {
   border: 1px solid var(--line);
   border-radius: 1.25rem;
-  padding: 1.75rem;
+  padding: 2rem 1.75rem;
+  background:
+    radial-gradient(
+      ellipse 60% 150% at 0% 0%,
+      rgb(214 240 225 / 0.95),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 65% 160% at 100% 0%,
+      rgb(205 230 248),
+      transparent 75%
+    ),
+    #f7faff;
 }
 
 .dashboard .dash-title {
-  margin: 0.375rem 0 0;
+  margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  font-size: clamp(1.875rem, 3.2vw, 2.5rem);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -46,12 +59,35 @@
   color: var(--ink);
 }
 
-/* The tile is a size container (the @container class on it), so the number
-   can shrink with the tile's width (14cqi = 14% of it) and a large total
-   like NZ$12,345.00 still fits on a narrow screen. It never grows past
-   1.75rem. */
+/* "Demo" note under the banner: quiet, with a dashed border. */
+.dash-demo {
+  padding: 0.625rem 1rem;
+  border: 1px dashed #cfd6e0;
+  border-radius: 0.75rem;
+  background: #fff;
+  font-size: 0.875rem;
+}
+
+.dash-demo strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* The period's revenue in the Revenue card: the biggest number on the
+   page. It shrinks on phones so a total like NZ$12,345.00 still fits. */
+.dash-big-number {
+  margin: 0.25rem 0;
+  font-size: clamp(2rem, 5vw, 2.875rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The three numbers in the strip under the chart. */
 .dash-stat-value {
-  font-size: min(1.75rem, 14cqi);
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -123,7 +159,48 @@
   color: #fff;
 }
 
-/* Revenue by link: a light track with a teal bar inside. */
+/* The chart legend's line samples, also used in the chart's hover box:
+   solid teal for this period, dashed grey for the period before. */
+.dash-key {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.125rem;
+  border-top: 2.5px solid var(--brand-teal);
+}
+
+.dash-key-previous {
+  border-top: 2px dashed #9aa3b2;
+}
+
+/* The strip under the chart: thin lines between the three numbers,
+   stacked on phones and side by side from 640px. */
+.dash-strip > div + div {
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 40rem) {
+  .dash-strip > div + div {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+
+/* Top links: the rank number in a small teal square. The text is a darker
+   teal than --brand-teal so it's readable at this size (4.5:1). */
+.dash-rank {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.5rem;
+  background: #eef7f7;
+  color: #0b7373;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Top links: a light track with a teal bar inside. */
 .dash-bar-track {
   height: 0.5rem;
   border-radius: 999px;

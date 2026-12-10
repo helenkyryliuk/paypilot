@@ -121,6 +121,15 @@
   --surface: #f7f9fb;
 }
 
+/* Gradient text: paint the gradient as a background, clip it to the glyphs,
+   and make the text itself transparent so the gradient shows through. */
+.text-gradient {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 #root {
   /* width: 1126px; */
   max-width: 100%;

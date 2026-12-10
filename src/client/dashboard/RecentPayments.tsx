@@ -23,12 +23,13 @@ interface RecentPaymentsProps {
   recentPayments: PaymentsList | null;
 }
 
-// The latest payments of every status, newest first.
+// The latest payments of every status, newest first: the product with the
+// date under it, a status pill and the amount.
 export function RecentPayments({ recentPayments }: RecentPaymentsProps) {
   return (
-    <section className="dash-card p-5">
+    <section className="dash-card p-5 sm:p-6 xl:col-span-3">
       <h2 className="dash-card-title">Recent payments</h2>
-      <p className="text-sm">The latest payments of every status, newest first</p>
+      <p className="text-sm">Every status, newest first</p>
 
       {recentPayments === null ? (
         <div className="mt-5 flex flex-col gap-2">
@@ -45,36 +46,31 @@ export function RecentPayments({ recentPayments }: RecentPaymentsProps) {
           <TableHeader>
             <TableRow>
               <TableHead>Product</TableHead>
-              <TableHead className="hidden sm:table-cell">Status</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
-              <TableHead className="hidden text-right sm:table-cell">
-                Date
-              </TableHead>
+              <TableHead className="hidden w-40 sm:table-cell">Status</TableHead>
+              <TableHead className="w-28 text-right">Amount</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {recentPayments.payments.map((payment) => (
               <TableRow key={payment.id}>
-                <TableCell>
+                <TableCell className="py-3">
                   <div className="font-medium text-[var(--ink)]">
                     {payment.productName}
                   </div>
-                  <div className="text-xs">/pay/{payment.link}</div>
-                  {/* On phones the Status and Date columns are hidden and
-                      shown here instead, so the table doesn't scroll sideways. */}
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs sm:hidden">
-                    <StatusBadge status={payment.status} />
+                  <div className="text-xs">
                     {formatDateTime(payment.createdAt)}
+                  </div>
+                  {/* On phones the Status column is hidden and the pill
+                      shows here instead, so the table fits the screen. */}
+                  <div className="mt-1.5 sm:hidden">
+                    <StatusBadge status={payment.status} />
                   </div>
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">
                   <StatusBadge status={payment.status} />
                 </TableCell>
-                <TableCell className="text-right font-medium tabular-nums text-[var(--ink)]">
+                <TableCell className="text-right font-semibold tabular-nums text-[var(--ink)]">
                   {formatMoney(payment.amount)}
-                </TableCell>
-                <TableCell className="hidden text-right sm:table-cell">
-                  {formatDateTime(payment.createdAt)}
                 </TableCell>
               </TableRow>
             ))}

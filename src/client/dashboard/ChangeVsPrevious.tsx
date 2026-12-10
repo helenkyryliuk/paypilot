@@ -1,39 +1,5 @@
-import type { ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { percentChange } from "./format.ts";
-
-interface StatTileProps {
-  label: string;
-  icon: LucideIcon;
-  // Undefined while loading.
-  value: string | undefined;
-  footer: ReactNode;
-}
-
-// One headline number, such as revenue, with a line of context under it.
-// The tile's three parts (label, number, footer) sit on rows it shares with
-// the other tiles beside it (a CSS subgrid), so the numbers line up even
-// when one label or footer wraps onto two lines. The grid around the tiles
-// is in DashboardPage.
-export function StatTile({ label, icon: Icon, value, footer }: StatTileProps) {
-  return (
-    <div className="dash-card @container row-span-3 grid grid-rows-subgrid gap-3 p-5">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-sm font-medium">{label}</p>
-        <span className="lp-icon-tile size-8! shrink-0" aria-hidden="true">
-          <Icon className="size-4" />
-        </span>
-      </div>
-      {value === undefined ? (
-        <Skeleton className="h-8 w-32" />
-      ) : (
-        <p className="dash-stat-value self-end">{value}</p>
-      )}
-      <p className="text-xs">{footer}</p>
-    </div>
-  );
-}
 
 // Above this, a percentage stops meaning much: one small sale in the
 // previous period turns any total into a jump of thousands of percent.

@@ -12,7 +12,7 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 
 [![PayPilot landing page](docs/landing-page.png)](https://paypilot-nz.vercel.app)
 
-**Dashboard**: revenue, payments and the best-selling links for the last 7, 30 or 90 days, with the latest payments below:
+**Dashboard**: revenue for the last 7, 30 or 90 days compared with the period before, with the latest payments and the best-selling links below:
 
 ![PayPilot demo dashboard](docs/demo-dashboard.png)
 
@@ -35,7 +35,7 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 ### Working now
 
 - Public landing page
-- **Creator dashboard**: revenue, successful payments and average payment for the last 7, 30 or 90 days (compared with the period before), revenue per day as a chart, the best-selling links and the latest payments of every status
+- **Creator dashboard**: revenue for the last 7, 30 or 90 days, with a chart of how it built up compared with the period before; successful payments, average payment and active links; the latest payments of every status; and the best-selling links
 - **Payment links page**: every payment link with its status, number of completed payments and revenue
 - **Create payment links** with a unique, shareable public URL, then copy or open them from the Payment Links page
 - **Public payment page** with Stripe Payment Element (card details go straight to Stripe, never to PayPilot)
@@ -451,7 +451,7 @@ PayPilot is deployed on **Vercel**, and every push to `main` deploys automatical
 
 ### Dashboard
 
-See revenue, payments and the best-selling links for the last 7, 30 or 90 days, revenue per day as a chart, and the latest payments with their status. Times are in New Zealand time.
+See revenue for the last 7, 30 or 90 days and a chart of how it built up compared with the period before, plus successful payments, average payment, the latest payments with their status and the best-selling links. Times are in New Zealand time.
 
 ### Payment Links
 

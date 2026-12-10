@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { CreditCard, Link2, Plus, ReceiptText, Wallet } from "lucide-react";
+import { Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -12,11 +12,10 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar.tsx";
-import { ChangeVsPrevious, StatTile } from "./dashboard/StatTile.tsx";
-import { RevenueChart } from "./dashboard/RevenueChart.tsx";
-import { RevenueByLinkList } from "./dashboard/RevenueByLinkList.tsx";
+import { RevenueOverview } from "./dashboard/RevenueOverview.tsx";
+import { TopLinks } from "./dashboard/TopLinks.tsx";
 import { RecentPayments } from "./dashboard/RecentPayments.tsx";
-import { formatMoney, periodRanges } from "./dashboard/format.ts";
+import { periodRanges } from "./dashboard/format.ts";
 import { getPaymentLinks } from "../api/paymentLinks.api.ts";
 import {
   getDailyRevenue,
@@ -37,7 +36,7 @@ import "./DashboardPage.css";
 const RANGE_OPTIONS = [7, 30, 90] as const;
 type RangeDays = (typeof RANGE_OPTIONS)[number];
 
-const RECENT_PAYMENTS_SHOWN = 8;
+const RECENT_PAYMENTS_SHOWN = 6;
 const LOAD_ERROR = "Unable to load your dashboard. Please try again.";
 
 // Everything that follows the date range.
@@ -45,6 +44,8 @@ interface PeriodData {
   current: RevenueSummary;
   previous: RevenueSummary;
   daily: DailyRevenue;
+  // The period before, day by day, for the dashed line on the chart.
+  previousDaily: DailyRevenue;
   byLink: RevenueByLink;
 }
 
@@ -54,8 +55,9 @@ interface OverviewData {
   recentPayments: PaymentsList;
 }
 
-// The seller's home page: headline numbers, revenue per day, the best-selling
-// links and the latest payments. The full links table is on Payment Links.
+// The seller's home page: revenue compared with the period before, the
+// latest payments and the best-selling links. The full links table is on
+// Payment Links.
 export function DashboardPage() {
   const location = useLocation();
   // 90 days by default: the demo's sample payments cover the 90 days before
@@ -90,14 +92,16 @@ export function DashboardPage() {
       getRevenueSummary(current),
       getRevenueSummary(previous),
       getDailyRevenue(current),
+      getDailyRevenue(previous),
       getRevenueByLink(current),
     ])
-      .then(([currentSummary, previousSummary, daily, byLink]) => {
+      .then(([currentSummary, previousSummary, daily, previousDaily, byLink]) => {
         if (isCurrentRange) {
           setPeriod({
             current: currentSummary,
             previous: previousSummary,
             daily,
+            previousDaily,
             byLink,
           });
         }
@@ -134,18 +138,17 @@ export function DashboardPage() {
       <AppSidebar pathname={location.pathname} />
       <SidebarInset>
         <main className="dashboard flex flex-col gap-5 p-4 sm:p-7">
-          <section className="dash-hero lp-hero-glow flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="lp-eyebrow">Dashboard</p>
+          <section className="dash-hero flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+            <div className="min-w-0">
               <h1 className="dash-title">
-                Your sales <span className="text-gradient">at a glance</span>
+                Your sales <span className="text-gradient">overview</span>
               </h1>
-              <p className="mt-2 max-w-xl">
+              <p className="mt-2">
                 Revenue and payments across all your links, in New Zealand
                 time.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 xl:shrink-0">
               <RangePicker value={days} onChange={handleRangeChange} />
               <Link to="/create-payment" className="dash-button">
                 <Plus className="size-4" aria-hidden="true" /> Create link
@@ -154,13 +157,11 @@ export function DashboardPage() {
           </section>
 
           {isDemoMode && (
-            <Alert>
-              <AlertTitle>You're viewing the PayPilot demo</AlertTitle>
-              <AlertDescription>
-                The numbers come from sample payments. Create a payment link and
-                pay it with Stripe's test card 4242 4242 4242 4242.
-              </AlertDescription>
-            </Alert>
+            <p className="dash-demo">
+              <strong>You're viewing the PayPilot demo.</strong> The numbers
+              come from sample payments. Create a payment link and pay it with
+              Stripe's test card 4242 4242 4242 4242.
+            </p>
           )}
 
           {error && (
@@ -194,77 +195,20 @@ export function DashboardPage() {
               }`}
               aria-busy={isPeriodLoading}
             >
-              <section
-                aria-label="Totals"
-                className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
-              >
-                <StatTile
-                  label="Revenue"
-                  icon={Wallet}
-                  value={period ? formatMoney(period.current.revenue) : undefined}
-                  footer={
-                    period && (
-                      <ChangeVsPrevious
-                        current={period.current.revenue}
-                        previous={period.previous.revenue}
-                        days={days}
-                        format={formatMoney}
-                      />
-                    )
-                  }
-                />
-                <StatTile
-                  label="Successful payments"
-                  icon={CreditCard}
-                  value={period ? String(period.current.payments) : undefined}
-                  footer={
-                    period && (
-                      <ChangeVsPrevious
-                        current={period.current.payments}
-                        previous={period.previous.payments}
-                        days={days}
-                      />
-                    )
-                  }
-                />
-                <StatTile
-                  label="Average payment"
-                  icon={ReceiptText}
-                  value={
-                    period
-                      ? formatMoney(period.current.averagePayment)
-                      : undefined
-                  }
-                  footer={
-                    period && (
-                      <ChangeVsPrevious
-                        current={period.current.averagePayment}
-                        previous={period.previous.averagePayment}
-                        days={days}
-                        format={formatMoney}
-                      />
-                    )
-                  }
-                />
-                <StatTile
-                  label="Active links"
-                  icon={Link2}
-                  value={activeLinks && String(activeLinks.length)}
-                  footer={
-                    overview &&
-                    `of ${overview.paymentLinks.length} payment links`
-                  }
-                />
-              </section>
-
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <RevenueChart daily={period?.daily ?? null} days={days} />
-                <RevenueByLinkList byLink={period?.byLink ?? null} />
-              </div>
-
-              <RecentPayments
-                recentPayments={overview?.recentPayments ?? null}
+              <RevenueOverview
+                period={period}
+                days={days}
+                activeLinks={activeLinks?.length}
+                totalLinks={overview?.paymentLinks.length}
               />
+
+              {/* Side by side from 1280px: 3/5 for payments, 2/5 for links. */}
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
+                <RecentPayments
+                  recentPayments={overview?.recentPayments ?? null}
+                />
+                <TopLinks byLink={period?.byLink ?? null} days={days} />
+              </div>
             </div>
           )}
         </main>

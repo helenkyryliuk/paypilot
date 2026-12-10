@@ -19,8 +19,8 @@ import {
 
 const navigationItems = [
   { title: "Dashboard", url: "/dashboard", icon: House },
-  { title: "Payment Links", url: "/payment-links", icon: Link2 },
   { title: "Create Payment", url: "/create-payment", icon: SquarePlus },
+  { title: "Payment Links", url: "/payment-links", icon: Link2 },
   // Planned pages: shown greyed out with a "Soon" badge, not clickable yet.
   {
     title: "Analytics",

@@ -2,7 +2,7 @@
 // whole days in New Zealand time and amounts are in cents.
 import type { DateRange } from "../../api/analytics.api.ts";
 
-export const TIME_ZONE = "Pacific/Auckland";
+const TIME_ZONE = "Pacific/Auckland";
 
 // "en-US" writes New Zealand dollars as "NZ$120.00", like the landing page.
 const money = new Intl.NumberFormat("en-US", {
@@ -10,16 +10,31 @@ const money = new Intl.NumberFormat("en-US", {
   currency: "NZD",
 });
 
+const wholeMoney = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "NZD",
+  // Both are set: older browsers reject fewer than the usual two decimals
+  // unless the minimum is lowered too.
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
 const compactMoney = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "NZD",
   notation: "compact",
+  minimumFractionDigits: 0,
   maximumFractionDigits: 1,
 });
 
 // 12000 cents becomes "NZ$120.00".
 export function formatMoney(cents: number): string {
   return money.format(cents / 100);
+}
+
+// 58800 cents becomes "NZ$588", for short lists where cents add clutter.
+export function formatWholeMoney(cents: number): string {
+  return wholeMoney.format(cents / 100);
 }
 
 // 125000 cents becomes "NZ$1.3K", short enough for a chart axis.
@@ -47,10 +62,6 @@ export function formatDateTime(isoDateTime: string): string {
     hour: "numeric",
     minute: "2-digit",
   });
-}
-
-export function pluralize(count: number, word: string): string {
-  return `${count} ${count === 1 ? word : `${word}s`}`;
 }
 
 // Today's date in New Zealand, such as "2026-12-10". The Swedish ("sv-SE")
