@@ -4,13 +4,13 @@ PayPilot is a full-stack payment links application designed for content creators
 
 This MVP demonstrates modern frontend architecture, TypeScript, API integration, payment workflows, form handling, and full-stack collaboration between a React frontend and Node.js backend.
 
-**🔗 Live demo: [paypilot-gamma.vercel.app](https://paypilot-gamma.vercel.app)**
+**🔗 Live demo: [paypilot-nz.vercel.app](https://paypilot-nz.vercel.app)**
 
 Click **Try the demo** to open the creator dashboard with sample data (no sign-up needed). Create a payment link, open it, and pay with Stripe's test card `4242 4242 4242 4242` (any future expiry date and any CVC). The payment appears in the dashboard once Stripe's webhook confirms it.
 
 The demo runs in Stripe **test mode**, so no real money moves. Editing and deleting links are turned off in the demo, and the sample data is reset regularly.
 
-[![PayPilot landing page](docs/landing-page.png)](https://paypilot-gamma.vercel.app)
+[![PayPilot landing page](docs/landing-page.png)](https://paypilot-nz.vercel.app)
 
 ![PayPilot demo dashboard](docs/demo-dashboard.png)
 
