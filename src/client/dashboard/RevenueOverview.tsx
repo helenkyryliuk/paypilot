@@ -119,10 +119,10 @@ export function RevenueOverview({
           }
         />
         <Stat
-          label="Active links"
+          label="Active products"
           value={activeLinks === undefined ? undefined : String(activeLinks)}
           footer={
-            totalLinks !== undefined && `of ${totalLinks} payment links`
+            totalLinks !== undefined && `of ${totalLinks} products`
           }
         />
       </dl>

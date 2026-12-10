@@ -125,8 +125,8 @@ export function PaymentLinksPage() {
               <Alert>
                 <AlertTitle>You're viewing the PayPilot demo</AlertTitle>
                 <AlertDescription>
-                  Create a payment link and pay it with Stripe's test card 4242
-                  4242 4242 4242. Editing and deleting links are turned off.
+                  Create a product and pay for it with Stripe's test card 4242
+                  4242 4242 4242. Editing and deleting products are turned off.
                 </AlertDescription>
               </Alert>
             )}

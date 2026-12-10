@@ -14,10 +14,10 @@ export function CreatePaymentBanner() {
           </div>
           <div>
             <h3 className="font-bold text-gray-900 text-[15px] leading-tight">
-              Create Payment
+              Create Product
             </h3>
             <p className="text-gray-500 text-sm mt-1 leading-normal">
-              Fill in the details and create a payment request.
+              Fill in the details of what you're selling.
             </p>
           </div>
         </div>

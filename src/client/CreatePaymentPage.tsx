@@ -115,8 +115,7 @@ export function CreatePaymentPage() {
           </h2>
 
           <div className="create-payment-description">
-            Create a payment link for your digital product and start getting
-            paid.
+            Create a product and share its link to start getting paid.
           </div>
 
           <div className="flex flex-row items-start gap-4 w-full">

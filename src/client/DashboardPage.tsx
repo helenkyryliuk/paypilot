@@ -144,7 +144,7 @@ export function DashboardPage() {
                 Your sales <span className="text-gradient">overview</span>
               </h1>
               <p className="mt-2">
-                Revenue and payments across all your links, in New Zealand
+                Revenue and payments across all your products, in New Zealand
                 time.
               </p>
             </div>
@@ -159,7 +159,7 @@ export function DashboardPage() {
           {isDemoMode && (
             <p className="dash-demo">
               <strong>You're viewing the PayPilot demo.</strong> The numbers
-              come from sample payments. Create a payment link and pay it with
+              come from sample payments. Create a product and pay for it with
               Stripe's test card 4242 4242 4242 4242.
             </p>
           )}
