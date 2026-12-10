@@ -1,0 +1,263 @@
+/*
+ * Dashboard styles, in the landing page's look: the brand gradient for
+ * highlights, navy for the main button, white cards with thin borders. The
+ * colours (--brand-teal, --ink, --line...) are defined in index.css.
+ * Layout uses Tailwind classes in the components. Headings are styled with
+ * class selectors because index.css styles h1/h2 globally.
+ */
+
+.dashboard {
+  color: var(--ink-muted);
+  background: var(--surface);
+  min-height: 100%;
+}
+
+/* Top banner: the green-to-blue glow from the top of the landing page
+   hero (.lp-hero-glow), without its lilac bottom corner. */
+.dash-hero {
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 2rem 1.75rem;
+  background:
+    radial-gradient(
+      ellipse 60% 150% at 0% 0%,
+      rgb(214 240 225 / 0.95),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 65% 160% at 100% 0%,
+      rgb(205 230 248),
+      transparent 75%
+    ),
+    #f7faff;
+}
+
+.dashboard .dash-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.875rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.dash-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(11 18 32 / 0.04);
+}
+
+.dashboard .dash-card-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* "Demo" note under the banner: quiet, with a dashed border. */
+.dash-demo {
+  padding: 0.625rem 1rem;
+  border: 1px dashed #cfd6e0;
+  border-radius: 0.75rem;
+  background: #fff;
+  font-size: 0.875rem;
+}
+
+.dash-demo strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* The period's revenue in the Revenue card: the biggest number on the
+   page. It shrinks on phones so a total like NZ$12,345.00 still fits. */
+.dash-big-number {
+  margin: 0.25rem 0;
+  font-size: clamp(2rem, 5vw, 2.875rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The three numbers in the strip under the chart. */
+.dash-stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Up and down changes; an arrow always goes with the colour. */
+.dash-change-up {
+  color: #0b7a3b;
+}
+
+.dash-change-down {
+  color: #b42318;
+}
+
+/* The navy button from the landing page. */
+.dash-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.5rem;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  background: var(--button);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 150ms;
+}
+
+.dash-button:hover {
+  background: var(--button-hover);
+}
+
+.dash-button:focus-visible,
+.dash-range button:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+/* Date range picker: a row of pill buttons, the chosen one in navy. */
+.dash-range {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.dash-range button {
+  height: 2.125rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+
+.dash-range button:hover {
+  color: var(--ink);
+}
+
+.dash-range button[aria-pressed="true"] {
+  background: var(--button);
+  color: #fff;
+}
+
+/* The chart legend's line samples, also used in the chart's hover box:
+   solid teal for this period, dashed grey for the period before. */
+.dash-key {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.125rem;
+  border-top: 2.5px solid var(--brand-teal);
+}
+
+.dash-key-previous {
+  border-top: 2px dashed #9aa3b2;
+}
+
+/* The strip under the chart: thin lines between the three numbers,
+   stacked on phones and side by side from 640px. */
+.dash-strip > div + div {
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 40rem) {
+  .dash-strip > div + div {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+
+/* Top links: the rank number in a small teal square. The text is a darker
+   teal than --brand-teal so it's readable at this size (4.5:1). */
+.dash-rank {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.5rem;
+  background: #eef7f7;
+  color: #0b7373;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Top links: a light track with a teal bar inside. */
+.dash-bar-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #eef1f5;
+  overflow: hidden;
+}
+
+.dash-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand-teal);
+}
+
+/* The chart's hover box. */
+.dash-tooltip {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(11 18 32 / 0.08);
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+/* Payment status pills. Each colour pair keeps at least 4.5:1 contrast. */
+.dash-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dash-status-succeeded {
+  background: #e7f6ee;
+  color: #0b7a3b;
+}
+
+.dash-status-failed {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.dash-status-pending {
+  background: #fff4e0;
+  color: #8a5300;
+}
+
+.dash-status-processing {
+  background: #e8f1fb;
+  color: #1661a5;
+}
+
+.dash-status-canceled {
+  background: #f1f2f4;
+  color: #4f5869;
+}

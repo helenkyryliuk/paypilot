@@ -1,280 +1,241 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { ExternalLink, House, Plus, Trash2 } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar.tsx";
-import { CopyLinkButton } from "./CopyLinkButton.tsx";
+import { RevenueOverview } from "./dashboard/RevenueOverview.tsx";
+import { TopLinks } from "./dashboard/TopLinks.tsx";
+import { RecentPayments } from "./dashboard/RecentPayments.tsx";
+import { periodRanges } from "./dashboard/format.ts";
+import { getPaymentLinks } from "../api/paymentLinks.api.ts";
 import {
-  deletePaymentLink,
-  getPaymentLinks,
-  updatePaymentLinkStatus,
-} from "../api/paymentLinks.api.ts";
+  getDailyRevenue,
+  getRecentPayments,
+  getRevenueByLink,
+  getRevenueSummary,
+} from "../api/analytics.api.ts";
 import { isDemoMode } from "./lib/featureFlags.ts";
-import type { PaymentLink } from "../shared/types.ts";
+import type {
+  DailyRevenue,
+  PaymentLink,
+  PaymentsList,
+  RevenueByLink,
+  RevenueSummary,
+} from "../shared/types.ts";
+import "./DashboardPage.css";
 
-function formatAmount(amountInCents: number, currency: string): string {
-  return new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currency.toUpperCase(),
-  }).format(amountInCents / 100);
+const RANGE_OPTIONS = [7, 30, 90] as const;
+type RangeDays = (typeof RANGE_OPTIONS)[number];
+
+const RECENT_PAYMENTS_SHOWN = 6;
+const LOAD_ERROR = "Unable to load your dashboard. Please try again.";
+
+// Everything that follows the date range.
+interface PeriodData {
+  current: RevenueSummary;
+  previous: RevenueSummary;
+  daily: DailyRevenue;
+  // The period before, day by day, for the dashed line on the chart.
+  previousDaily: DailyRevenue;
+  byLink: RevenueByLink;
 }
 
+// Everything that doesn't depend on the date range.
+interface OverviewData {
+  paymentLinks: PaymentLink[];
+  recentPayments: PaymentsList;
+}
+
+// The seller's home page: revenue compared with the period before, the
+// latest payments and the best-selling links. The full links table is on
+// Payment Links.
 export function DashboardPage() {
   const location = useLocation();
-  const [paymentLinks, setPaymentLinks] = useState<PaymentLink[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  // 30 days by default: long enough to be a fair comparison with the 30
+  // days before.
+  const [days, setDays] = useState<RangeDays>(30);
+  const [period, setPeriod] = useState<PeriodData | null>(null);
+  const [isPeriodLoading, setIsPeriodLoading] = useState(true);
+  const [overview, setOverview] = useState<OverviewData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pendingId, setPendingId] = useState<string | null>(null);
 
   useEffect(() => {
-    getPaymentLinks()
-      .then(setPaymentLinks)
+    Promise.all([
+      getPaymentLinks(),
+      getRecentPayments(RECENT_PAYMENTS_SHOWN),
+    ])
+      .then(([paymentLinks, recentPayments]) =>
+        setOverview({ paymentLinks, recentPayments }),
+      )
       .catch((err) => {
-        console.error("Failed to load payment links:", err);
-        setError("Unable to load your payment links. Please try again.");
-      })
-      .finally(() => setIsLoading(false));
+        console.error("Failed to load the dashboard:", err);
+        setError(LOAD_ERROR);
+      });
   }, []);
 
-  async function handleToggleStatus(paymentLink: PaymentLink) {
-    setPendingId(paymentLink.id);
-    setError(null);
+  useEffect(() => {
+    // If the range changes again before these answers arrive, they're for a
+    // range that's no longer shown, so they're ignored.
+    let isCurrentRange = true;
+    const { current, previous } = periodRanges(days);
 
-    try {
-      const updated = await updatePaymentLinkStatus(
-        paymentLink.id,
-        !paymentLink.isActive,
-      );
+    Promise.all([
+      getRevenueSummary(current),
+      getRevenueSummary(previous),
+      getDailyRevenue(current),
+      getDailyRevenue(previous),
+      getRevenueByLink(current),
+    ])
+      .then(([currentSummary, previousSummary, daily, previousDaily, byLink]) => {
+        if (isCurrentRange) {
+          setPeriod({
+            current: currentSummary,
+            previous: previousSummary,
+            daily,
+            previousDaily,
+            byLink,
+          });
+        }
+      })
+      .catch((err) => {
+        if (isCurrentRange) {
+          console.error("Failed to load the dashboard totals:", err);
+          setError(LOAD_ERROR);
+        }
+      })
+      .finally(() => {
+        if (isCurrentRange) {
+          setIsPeriodLoading(false);
+        }
+      });
 
-      setPaymentLinks((links) =>
-        links.map((link) =>
-          link.id === updated.id
-            ? { ...link, isActive: updated.isActive }
-            : link,
-        ),
-      );
-    } catch (err) {
-      console.error("Failed to update payment link:", err);
-      setError("Unable to update the payment link.");
-    } finally {
-      setPendingId(null);
+    return () => {
+      isCurrentRange = false;
+    };
+  }, [days]);
+
+  function handleRangeChange(newDays: RangeDays) {
+    if (newDays !== days) {
+      setIsPeriodLoading(true);
+      setDays(newDays);
     }
   }
 
-  async function handleDelete(paymentLink: PaymentLink) {
-    if (!window.confirm(`Delete "${paymentLink.productName}"?`)) {
-      return;
-    }
-
-    setPendingId(paymentLink.id);
-    setError(null);
-
-    try {
-      await deletePaymentLink(paymentLink.id);
-      setPaymentLinks((links) =>
-        links.filter((link) => link.id !== paymentLink.id),
-      );
-    } catch (err) {
-      console.error("Failed to delete payment link:", err);
-      // Links with payments can't be deleted (the database restricts it),
-      // so suggest deactivating instead.
-      setError(
-        "Unable to delete this payment link. Links that already have payments can be deactivated instead.",
-      );
-    } finally {
-      setPendingId(null);
-    }
-  }
+  const hasNoLinks = overview?.paymentLinks.length === 0;
+  const activeLinks = overview?.paymentLinks.filter((link) => link.isActive);
 
   return (
     <SidebarProvider>
       <AppSidebar pathname={location.pathname} />
       <SidebarInset>
-        <main>
-          <h2 className="create-payment-header">
-            Dashboard <House className="online-payment-rocket-icon" />
-          </h2>
-          <div className="create-payment-description">
-            All your payment links, their status and how much they have earned.
-          </div>
+        <main className="dashboard flex flex-col gap-5 p-4 sm:p-7">
+          <section className="dash-hero flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+            <div className="min-w-0">
+              <h1 className="dash-title">
+                Your sales <span className="text-gradient">overview</span>
+              </h1>
+              <p className="mt-2">
+                Revenue and payments across all your links, in New Zealand
+                time.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 xl:shrink-0">
+              <RangePicker value={days} onChange={handleRangeChange} />
+              <Link to="/create-payment" className="dash-button">
+                <Plus className="size-4" aria-hidden="true" /> Create link
+              </Link>
+            </div>
+          </section>
 
-          <div className="m-7 mt-5 flex flex-col gap-4">
-            {isDemoMode && (
-              <Alert>
-                <AlertTitle>You're viewing the PayPilot demo</AlertTitle>
-                <AlertDescription>
-                  Create a payment link and pay it with Stripe's test card 4242
-                  4242 4242 4242. Editing and deleting links are turned off.
-                </AlertDescription>
-              </Alert>
-            )}
+          {isDemoMode && (
+            <p className="dash-demo">
+              <strong>You're viewing the PayPilot demo.</strong> The numbers
+              come from sample payments. Create a payment link and pay it with
+              Stripe's test card 4242 4242 4242 4242.
+            </p>
+          )}
 
-            {error && (
-              <Alert variant="destructive">
-                <AlertTitle>Something went wrong</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
+          {error && (
+            <Alert variant="destructive">
+              <AlertTitle>Something went wrong</AlertTitle>
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
 
-            {isLoading ? (
-              <div className="flex flex-col gap-2">
-                {[0, 1, 2].map((index) => (
-                  <Skeleton key={index} className="h-12 w-full" />
-                ))}
+          {hasNoLinks ? (
+            <Card className="w-full sm:max-w-md">
+              <CardHeader>
+                <CardTitle>No payment links yet</CardTitle>
+                <CardDescription>
+                  Create your first payment link and share it with your
+                  customers. Your sales will show up here.
+                </CardDescription>
+              </CardHeader>
+              <CardFooter>
+                <Link to="/create-payment" className={buttonVariants()}>
+                  <Plus /> Create payment link
+                </Link>
+              </CardFooter>
+            </Card>
+          ) : (
+            // Faded while a new range loads, so the old numbers don't look
+            // like the new ones.
+            <div
+              className={`flex flex-col gap-5 transition-opacity ${
+                isPeriodLoading && period ? "opacity-60" : ""
+              }`}
+              aria-busy={isPeriodLoading}
+            >
+              <RevenueOverview
+                period={period}
+                days={days}
+                activeLinks={activeLinks?.length}
+                totalLinks={overview?.paymentLinks.length}
+              />
+
+              {/* Side by side from 1280px: 3/5 for payments, 2/5 for links. */}
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
+                <RecentPayments
+                  recentPayments={overview?.recentPayments ?? null}
+                />
+                <TopLinks byLink={period?.byLink ?? null} days={days} />
               </div>
-            ) : paymentLinks.length === 0 && !error ? (
-              <Card className="w-full sm:max-w-md">
-                <CardHeader>
-                  <CardTitle>No payment links yet</CardTitle>
-                  <CardDescription>
-                    Create your first payment link and share it with your
-                    customers.
-                  </CardDescription>
-                </CardHeader>
-                <CardFooter>
-                  <Link to="/create-payment" className={buttonVariants()}>
-                    <Plus /> Create payment link
-                  </Link>
-                </CardFooter>
-              </Card>
-            ) : (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Payment links</CardTitle>
-                  <CardDescription>
-                    Payments and revenue include completed payments only.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Product</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Price</TableHead>
-                        <TableHead className="text-right">Payments</TableHead>
-                        <TableHead className="text-right">Revenue</TableHead>
-                        <TableHead>Created</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {paymentLinks.map((paymentLink) => {
-                        const checkoutUrl = `${window.location.origin}/pay/${paymentLink.slug}`;
-                        const isPending = pendingId === paymentLink.id;
-
-                        return (
-                          <TableRow key={paymentLink.id}>
-                            <TableCell>
-                              <div className="font-medium">
-                                {paymentLink.productName}
-                              </div>
-                              <div className="text-muted-foreground text-xs">
-                                /pay/{paymentLink.slug}
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <Badge
-                                variant={
-                                  paymentLink.isActive ? "default" : "secondary"
-                                }
-                              >
-                                {paymentLink.isActive ? "Active" : "Inactive"}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {formatAmount(
-                                paymentLink.amount,
-                                paymentLink.currency,
-                              )}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {paymentLink.totalPayments ?? 0}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {formatAmount(
-                                paymentLink.revenue ?? 0,
-                                paymentLink.currency,
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              {new Date(
-                                paymentLink.createdAt,
-                              ).toLocaleDateString()}
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center justify-end gap-1">
-                                <CopyLinkButton value={checkoutUrl} />
-                                <a
-                                  href={checkoutUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  aria-label="Open checkout page"
-                                  className={buttonVariants({
-                                    variant: "ghost",
-                                    size: "icon",
-                                  })}
-                                >
-                                  <ExternalLink />
-                                </a>
-                                {!isDemoMode && (
-                                  <>
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      disabled={isPending}
-                                      onClick={() =>
-                                        handleToggleStatus(paymentLink)
-                                      }
-                                    >
-                                      {paymentLink.isActive
-                                        ? "Deactivate"
-                                        : "Activate"}
-                                    </Button>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      disabled={isPending}
-                                      onClick={() => handleDelete(paymentLink)}
-                                      aria-label={`Delete ${paymentLink.productName}`}
-                                    >
-                                      <Trash2 />
-                                    </Button>
-                                  </>
-                                )}
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </CardContent>
-              </Card>
-            )}
-          </div>
+            </div>
+          )}
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+interface RangePickerProps {
+  value: RangeDays;
+  onChange: (days: RangeDays) => void;
+}
+
+// "7 days | 30 days | 90 days", with the chosen one filled in.
+function RangePicker({ value, onChange }: RangePickerProps) {
+  return (
+    <div className="dash-range" role="group" aria-label="Date range">
+      {RANGE_OPTIONS.map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={option === value}
+          onClick={() => onChange(option)}
+        >
+          {option} days
+        </button>
+      ))}
+    </div>
   );
 }

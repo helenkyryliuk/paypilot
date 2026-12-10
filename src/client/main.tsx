@@ -8,6 +8,7 @@ import { RouterProvider } from "react-router/dom";
 import "./index.css";
 import { CreatePaymentPage } from "./CreatePaymentPage.tsx";
 import { DashboardPage } from "./DashboardPage.tsx";
+import { PaymentLinksPage } from "./PaymentLinksPage.tsx";
 import { AnalyticsPage } from "./AnalyticsPage.tsx";
 import { LandingPage } from "./LandingPage.tsx";
 import { PublicPaymentPage } from "./payment/PublicPaymentPage.tsx";
@@ -20,6 +21,10 @@ const appRoutes: RouteObject[] = [
   {
     path: "/dashboard",
     element: <DashboardPage />,
+  },
+  {
+    path: "/payment-links",
+    element: <PaymentLinksPage />,
   },
   {
     path: "/create-payment",
