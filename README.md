@@ -12,17 +12,17 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 
 [![PayPilot landing page](docs/landing-page.png)](https://paypilot-nz.vercel.app)
 
-**Dashboard**: revenue for the last 7, 30 or 90 days compared with the period before, with the latest payments and the best-selling links below:
+**Dashboard**: revenue for the last 7, 30 or 90 days compared with the period before, with the latest payments and the best-selling products below:
 
 ![PayPilot demo dashboard](docs/demo-dashboard.png)
 
-**Payment links**, each with its status, completed payments and revenue:
+**Your products**, each with its status, completed payments and revenue:
 
-![Payment links page](docs/payment-links.png)
+![Your products page](docs/payment-links.png)
 
-**Create a payment link**, with a live checkout preview of what the customer will see:
+**Create a product**, with a live checkout preview of what the customer will see:
 
-![Create payment page](docs/create-payment.png)
+![Create product page](docs/create-payment.png)
 
 **Payment confirmation**, shown once Stripe's webhook has confirmed the payment:
 

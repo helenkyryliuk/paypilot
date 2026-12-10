@@ -114,10 +114,10 @@ export function PaymentLinksPage() {
       <SidebarInset>
         <main>
           <h2 className="create-payment-header">
-            Payment Links <Link2 className="online-payment-rocket-icon" />
+            Your Products <Link2 className="online-payment-rocket-icon" />
           </h2>
           <div className="create-payment-description">
-            All your payment links, their status and how much they have earned.
+            All your products, their status and how much they have earned.
           </div>
 
           <div className="m-7 mt-5 flex flex-col gap-4">
@@ -125,8 +125,8 @@ export function PaymentLinksPage() {
               <Alert>
                 <AlertTitle>You're viewing the PayPilot demo</AlertTitle>
                 <AlertDescription>
-                  Create a payment link and pay it with Stripe's test card 4242
-                  4242 4242 4242. Editing and deleting links are turned off.
+                  Create a product and pay for it with Stripe's test card 4242
+                  4242 4242 4242. Editing and deleting products are turned off.
                 </AlertDescription>
               </Alert>
             )}
@@ -162,7 +162,7 @@ export function PaymentLinksPage() {
             ) : (
               <Card>
                 <CardHeader>
-                  <CardTitle>Payment links</CardTitle>
+                  <CardTitle>Your products</CardTitle>
                   <CardDescription>
                     Payments and revenue include completed payments only.
                   </CardDescription>

@@ -21,7 +21,7 @@ export function TopLinks({ byLink, days }: TopLinksProps) {
 
   return (
     <section className="dash-card flex flex-col p-5 sm:p-6 xl:col-span-2">
-      <h2 className="dash-card-title">Top links</h2>
+      <h2 className="dash-card-title">Top products</h2>
       <p className="text-sm">By revenue, last {days} days</p>
 
       {byLink === null ? (
@@ -66,7 +66,7 @@ export function TopLinks({ byLink, days }: TopLinksProps) {
         to="/payment-links"
         className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium text-[var(--ink)] hover:underline"
       >
-        See all links
+        See all products
         <ArrowRight className="size-4" aria-hidden="true" />
       </Link>
     </section>
