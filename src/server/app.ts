@@ -7,6 +7,7 @@ import Stripe from "stripe";
 import { prisma } from "./lib/prisma.js";
 import { errorHandler, reportError } from "./lib/errorReporting.js";
 import paymentLinkRoutes from "./routes/paymentLinks.routes.js";
+import analyticsRoutes from "./routes/analytics.routes.js";
 import { handlePaymentIntentSucceeded } from "./controllers/payments.controller.js";
 
 const app = express();
@@ -87,6 +88,7 @@ app.post(
 app.use(express.json()); // Essential to read incoming JSON if needed
 
 app.use("/api/payment-links", paymentLinkRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 app.get("/api/health/db", async (request, response) => {
   try {

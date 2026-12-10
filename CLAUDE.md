@@ -10,6 +10,7 @@ pays through Stripe, and the payment shows up in the creator's dashboard.
 - Prisma + PostgreSQL (Neon): `prisma/schema.prisma`, migrations in `prisma/migrations/`
 - Stripe: PaymentIntents, Payment Element, and a signed webhook
 - Shared types: `src/shared/types.ts`
+- MCP server for AI apps: `src/mcp/` (tools in `src/mcp/tools/`; reads data through the REST API, including `/api/analytics/*`; see `src/mcp/README.md`)
 
 ## Commands
 
