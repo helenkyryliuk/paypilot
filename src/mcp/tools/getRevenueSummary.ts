@@ -1,10 +1,10 @@
-// Tool: list_payment_links
-// Answers questions like "What links do I have?" and "Which one earns the
-// most?".
+// Tool: get_revenue_summary
+// Answers questions like "How much did I earn in November?" and "How much did
+// Portfolio Review make this year?".
 //
-// Data: GET /api/payment-links (already exists). It returns every link, newest
-// first, each with totalPayments and revenue (successful payments only).
-// Amounts are in cents.
+// Data: GET /api/analytics/revenue. It returns the revenue from successful
+// payments between two dates (all time without dates), optionally for one
+// link, with the filters it used. Amounts are in cents.
 import type { McpServer } from "@modelcontextprotocol/server";
 import { apiGet } from "../api.js";
 import type { RevenueSummary } from "../../shared/types.js";

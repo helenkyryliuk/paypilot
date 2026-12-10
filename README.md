@@ -35,6 +35,7 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 - **Stripe webhook** that verifies every event's signature before recording a payment as succeeded
 - **Payment confirmation page** that waits for the webhook, then shows the receipt (and the download link for digital products)
 - **Demo mode** with realistic sample data and a reset script (`npm run db:seed`)
+- **MCP server for AI assistants**: Claude Code can answer questions such as "How much did Portfolio Review earn in November?" through PayPilot's API (see [src/mcp/README.md](src/mcp/README.md))
 
 ### In progress
 
