@@ -18,7 +18,7 @@ To use the live site's data instead of your local app, set `PAYPILOT_API_URL`
 before starting Claude Code (PowerShell):
 
 ```powershell
-$env:PAYPILOT_API_URL = "https://paypilot-gamma.vercel.app"
+$env:PAYPILOT_API_URL = "https://paypilot-nz.vercel.app"
 claude
 ```
 
