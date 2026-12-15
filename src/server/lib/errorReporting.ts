@@ -1,55 +1,72 @@
-// Sends server errors to Rollbar, which opens a GitHub issue for each new one.
-// Without ROLLBAR_SERVER_TOKEN (local development) nothing is sent: errors are
-// only logged to the console, as before.
-import Rollbar from "rollbar";
+// Sends server errors to Sentry. Without SENTRY_DSN (local development)
+// nothing is sent: errors are only logged to the console, as before.
+import * as Sentry from "@sentry/node";
 import type { NextFunction, Request, Response } from "express";
 
-const accessToken = process.env.ROLLBAR_SERVER_TOKEN;
+const dsn = process.env.SENTRY_DSN;
 
-// Never wait longer than this for Rollbar, so a slow Rollbar can't slow down
+// Never wait longer than this for Sentry, so a slow Sentry can't slow down
 // every error response.
 const REPORT_TIMEOUT_MS = 2000;
 
-export const rollbar = new Rollbar({
-  accessToken,
-  enabled: Boolean(accessToken),
-  // Vercel sets these: "production" or "preview", and the deployed commit, so
-  // each error links to the exact code that was running.
-  environment: process.env.VERCEL_ENV ?? "development",
-  codeVersion: process.env.VERCEL_GIT_COMMIT_SHA,
-  // Also report crashes that no code caught.
-  captureUncaught: true,
-  captureUnhandledRejections: true,
-});
+if (dsn) {
+  Sentry.init({
+    dsn,
+    // Vercel sets these: "production" or "preview", and the deployed commit, so
+    // each error links to the exact code that was running.
+    environment: process.env.VERCEL_ENV ?? "development",
+    release: process.env.VERCEL_GIT_COMMIT_SHA,
+    // Sentry also reports crashes that no code caught (uncaught exceptions and
+    // unhandled promise rejections) on its own.
+    //
+    // Send the error, its stack trace and our own source lines around it, and
+    // nothing about the people using PayPilot. Sentry collects each of these by
+    // default, so each one is turned off here. `satisfies` makes the build fail
+    // when a Sentry update adds a new kind of data, so we decide on it first.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+      stackFrameVariables: false,
+      frameContextLines: 5,
+    } satisfies Sentry.ExhaustiveDataCollection,
+  });
+}
 
-// Logs the error, reports it to Rollbar and waits until the report is sent.
+// Logs the error, reports it to Sentry and waits until the report is sent.
 // Waiting matters on Vercel: the function can be paused as soon as the
 // response goes out, so a report still "in flight" could be lost.
 // Call it with `await` before sending the error response.
-export function reportError(
+export async function reportError(
   message: string,
   error: unknown,
-  // Only the parts Rollbar reads, so any route's request fits, whatever
-  // body type it declares.
-  request?: Pick<Request, "method" | "url" | "headers" | "body">,
+  // Only the method and path. Never the headers or the body: they can hold
+  // cookies, tokens or a buyer's details.
+  request?: Pick<Request, "method" | "originalUrl">,
 ): Promise<void> {
   console.error(message, error);
 
-  if (!accessToken) {
-    return Promise.resolve();
+  if (!dsn) {
+    return;
   }
 
-  return new Promise((resolve) => {
-    const timeout = setTimeout(resolve, REPORT_TIMEOUT_MS);
-
-    // Rollbar works out what each argument is: the message, the error, and
-    // the request (its URL, method, headers and body give the issue context).
-    // The last argument runs once Rollbar has the report.
-    rollbar.error(message, error as Error, request, () => {
-      clearTimeout(timeout);
-      resolve();
-    });
+  Sentry.captureException(error, {
+    // Our own description of what failed, e.g. "Create payment link error:".
+    extra: { message },
+    // The request that failed, without its query string.
+    tags: request
+      ? { method: request.method, path: request.originalUrl.split("?")[0] }
+      : undefined,
   });
+
+  await Sentry.flush(REPORT_TIMEOUT_MS);
 }
 
 // The last middleware in app.ts. Express 5 sends any error a route throws (or

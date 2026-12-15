@@ -6,9 +6,9 @@ import { resolve } from "path";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  // Publish source maps with the build, so Rollbar can show errors in our
-  // own files and lines instead of the minified bundle. The repo is public,
-  // so this exposes nothing new.
+  // Publish source maps with the build, so Sentry can fetch them and show
+  // errors in our own files and lines instead of the minified bundle. The
+  // repo is public, so this exposes nothing new.
   build: {
     sourcemap: true,
   },
