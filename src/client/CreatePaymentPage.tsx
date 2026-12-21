@@ -140,11 +140,18 @@ export function CreatePaymentPage() {
                 </div>
 
                 <div className="mb-5">
-                  <label className="mb-2 block text-xs font-medium text-[#0b1220]">
+                  <label
+                    htmlFor="checkout-url"
+                    className="mb-2 block text-xs font-medium text-[#0b1220]"
+                  >
                     Checkout URL
                   </label>
                   <ButtonGroup className="w-full">
-                    <Input value={`${window.location.origin}/pay/${slug}`} readOnly />
+                    <Input
+                      id="checkout-url"
+                      value={`${window.location.origin}/pay/${slug}`}
+                      readOnly
+                    />
                     <CopyLinkButton
                       value={`${window.location.origin}/pay/${slug}`}
                       label="Copy checkout URL"
@@ -201,7 +208,11 @@ export function CreatePaymentPage() {
                                   data-invalid={fieldState.invalid}
                                   className="flex-3"
                                 >
-                                  <FieldLabel htmlFor="form-rhf-demo-title">
+                                  {/* Each label's htmlFor matches its own
+                                      field's id, so screen readers announce
+                                      the right name and clicking the label
+                                      focuses the right field. */}
+                                  <FieldLabel htmlFor="product-amount">
                                     Amount
                                   </FieldLabel>
                                   <InputGroup>
@@ -210,7 +221,7 @@ export function CreatePaymentPage() {
                                     </InputGroupAddon>
                                     <InputGroupInput
                                       {...field}
-                                      id="number"
+                                      id="product-amount"
                                       type="number"
                                       onChange={(e) => {
                                         const val = e.target.value;
@@ -237,19 +248,27 @@ export function CreatePaymentPage() {
                               control={control}
                               render={({ field }) => (
                                 <Field className="flex-1">
-                                  <FieldLabel htmlFor="form-rhf-demo-title">
+                                  <FieldLabel htmlFor="product-currency">
                                     Currency
                                   </FieldLabel>
                                   <Select
                                     value={field.value}
                                     onValueChange={field.onChange}
                                   >
-                                    <SelectTrigger className="w-[200px] gap-2">
+                                    <SelectTrigger
+                                      id="product-currency"
+                                      className="w-[200px] gap-2"
+                                    >
                                       <SelectValue placeholder="Select currency">
                                         <div className="flex items-center gap-2">
+                                          {/* Decorative: "NZD" next to it
+                                              says the same, so alt="" keeps
+                                              screen readers from reading
+                                              the image's address. */}
                                           <ReactCountryFlag
                                             countryCode="NZ"
                                             svg
+                                            alt=""
                                             style={{
                                               width: "1.5em",
                                               height: "1.5em",
@@ -279,12 +298,12 @@ export function CreatePaymentPage() {
                                 data-invalid={fieldState.invalid}
                                 className="flex-2"
                               >
-                                <FieldLabel htmlFor="form-rhf-demo-title">
+                                <FieldLabel htmlFor="product-name">
                                   Payment for
                                 </FieldLabel>
                                 <Input
                                   {...field}
-                                  id="form-rhf-demo-title"
+                                  id="product-name"
                                   aria-invalid={fieldState.invalid}
                                   placeholder="Enter a product or service"
                                   autoComplete="off"
@@ -305,13 +324,13 @@ export function CreatePaymentPage() {
                             control={control}
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor="form-rhf-demo-description">
+                                <FieldLabel htmlFor="product-description">
                                   Description
                                 </FieldLabel>
                                 <InputGroup>
                                   <InputGroupTextarea
                                     {...field}
-                                    id="form-rhf-demo-description"
+                                    id="product-description"
                                     placeholder="What is this payment for?"
                                     rows={6}
                                     className="min-h-24 resize-none"
@@ -338,12 +357,12 @@ export function CreatePaymentPage() {
                             control={control}
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor="form-rhf-demo-title">
+                                <FieldLabel htmlFor="product-download-url">
                                   Download URL
                                 </FieldLabel>
                                 <Input
                                   {...field}
-                                  id="form-rhf-demo-title"
+                                  id="product-download-url"
                                   aria-invalid={fieldState.invalid}
                                   placeholder="https://example.com/your-file.pdf"
                                   autoComplete="off"
