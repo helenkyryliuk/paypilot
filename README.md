@@ -1,5 +1,7 @@
 # PayPilot 💳
 
+[![CI](https://github.com/helenkyryliuk/paypilot/actions/workflows/ci.yml/badge.svg)](https://github.com/helenkyryliuk/paypilot/actions/workflows/ci.yml)
+
 PayPilot is a full-stack payment links application designed for content creators and digital product sellers to create shareable payment links and accept secure online payments through Stripe.
 
 This MVP demonstrates modern frontend architecture, TypeScript, API integration, payment workflows, form handling, and full-stack collaboration between a React frontend and Node.js backend.
