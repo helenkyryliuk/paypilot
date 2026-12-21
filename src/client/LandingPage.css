@@ -115,3 +115,37 @@
   color: var(--ink);
   background: var(--surface);
 }
+
+/* Hero checkout preview: the card details type themselves, then "Payment
+   received" glides in. Plays once and ends on the plain, unanimated styles, so
+   people who prefer reduced motion simply see the finished picture. */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-type-char {
+    animation: lp-type-char 160ms ease-out backwards;
+  }
+
+  /* Starts shortly after the last field (CVC) is typed. */
+  .lp-payment-toast {
+    animation: lp-payment-toast 1100ms cubic-bezier(0.16, 1, 0.3, 1) 3400ms
+      backwards;
+  }
+
+  /* Hold the first frame until the preview is on screen. */
+  .lp-checkout-preview[data-playing="false"]
+    :is(.lp-type-char, .lp-payment-toast) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes lp-type-char {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lp-payment-toast {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+}

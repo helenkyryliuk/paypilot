@@ -1,5 +1,5 @@
 // Public landing page at "/".
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import {
   ArrowRight,
@@ -756,12 +756,36 @@ function GitHubMark({ className }: { className?: string }) {
 
 // An illustration of PayPilot's checkout page, built from HTML (not a
 // screenshot) so it stays sharp at any size. Not interactive.
+// The card details type themselves, then "Payment received" glides in, once.
+// The motion is CSS (see .lp-type-char and .lp-payment-toast); it waits until
+// the card is on screen, because on phones it sits below the headline.
 function CheckoutPreview() {
+  const previewRef = useRef<HTMLDivElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    const preview = previewRef.current;
+    if (!preview) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setIsPlaying(true);
+        observer.disconnect();
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(preview);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
+      ref={previewRef}
+      data-playing={isPlaying}
       role="img"
       aria-label="Preview of a PayPilot checkout page for a NZ$120 coaching session"
-      className="relative mx-auto w-full max-w-sm"
+      className="lp-checkout-preview relative mx-auto w-full max-w-sm"
     >
       <div className="rounded-3xl border border-(--line) bg-white p-6 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)]">
         <div className="flex items-center gap-3">
@@ -783,10 +807,10 @@ function CheckoutPreview() {
         </div>
 
         <div className="mt-5 space-y-3">
-          <FakeField label="Card number" value="4242 4242 4242 4242" />
+          <FakeField label="Card number" value="4242 4242 4242 4242" typeAt={600} />
           <div className="grid grid-cols-2 gap-3">
-            <FakeField label="Expiry" value="12 / 29" />
-            <FakeField label="CVC" value="123" />
+            <FakeField label="Expiry" value="12 / 29" typeAt={2000} />
+            <FakeField label="CVC" value="123" typeAt={2700} />
           </div>
         </div>
 
@@ -799,7 +823,7 @@ function CheckoutPreview() {
         </p>
       </div>
 
-      <div className="absolute -top-5 -right-3 flex items-center gap-2.5 rounded-2xl border border-(--line) bg-white px-4 py-3 shadow-lg sm:-right-10">
+      <div className="lp-payment-toast absolute -top-5 -right-3 flex items-center gap-2.5 rounded-2xl border border-(--line) bg-white px-4 py-3 shadow-lg sm:-right-10">
         <CircleCheck className="size-5 text-(--brand-green)" aria-hidden="true" />
         <div className="text-xs">
           <p className="font-semibold text-(--ink)">Payment received</p>
@@ -810,12 +834,33 @@ function CheckoutPreview() {
   );
 }
 
-function FakeField({ label, value }: { label: string; value: string }) {
+// Time between typed characters, in milliseconds.
+const TYPING_STEP_MS = 60;
+
+// `typeAt` is when the field starts typing, in milliseconds. Every character is
+// in the page from the start and only revealed, so nothing shifts as it types.
+function FakeField({
+  label,
+  value,
+  typeAt,
+}: {
+  label: string;
+  value: string;
+  typeAt: number;
+}) {
   return (
     <div>
       <p className="mb-1 text-xs font-medium text-(--ink)">{label}</p>
-      <div className="rounded-lg border border-(--line) px-3 py-2 text-sm text-(--ink-muted)">
-        {value}
+      <div className="rounded-lg border border-(--line) px-3 py-2 text-sm whitespace-pre text-(--ink-muted)">
+        {Array.from(value, (character, index) => (
+          <span
+            key={index}
+            className="lp-type-char"
+            style={{ animationDelay: `${typeAt + index * TYPING_STEP_MS}ms` }}
+          >
+            {character}
+          </span>
+        ))}
       </div>
     </div>
   );
