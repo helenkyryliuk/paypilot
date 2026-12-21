@@ -3,15 +3,27 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import {
   ArrowRight,
+  Bot,
+  Bug,
   ChartNoAxesCombined,
+  CircleAlert,
   CircleCheck,
   Clock,
   CreditCard,
+  Eye,
+  FileLock,
+  GitMerge,
+  Hand,
   LayoutDashboard,
   Link2,
+  ListChecks,
   Lock,
+  MessageSquareText,
+  SearchCode,
   Share2,
   ShieldCheck,
+  UserCheck,
+  type LucideIcon,
 } from "lucide-react";
 import "./LandingPage.css";
 import logoUrl from "./assets/logo.svg";
@@ -27,6 +39,10 @@ import {
 
 const GITHUB_REPO_URL = "https://github.com/helenkyryliuk/paypilot";
 const LINKEDIN_URL = "https://www.linkedin.com/in/helenkyryliuk/";
+// A real run of the error-fixing agent: the issue Rollbar opened, and the
+// agent's fix.
+const ROLLBAR_ISSUE_URL = `${GITHUB_REPO_URL}/issues/25`;
+const AGENT_FIX_URL = `${GITHUB_REPO_URL}/pull/26`;
 
 const steps = [
   {
@@ -70,6 +86,80 @@ const features = [
   },
 ];
 
+// How a production error becomes a merged fix (see CLAUDE.md, "Fixing errors
+// reported by Rollbar").
+const fixSteps = [
+  {
+    icon: CircleAlert,
+    title: "Rollbar catches an error",
+    text: "An error happens in the live app, in the browser or on the server.",
+  },
+  {
+    icon: Bug,
+    title: "A GitHub issue opens",
+    text: "Rollbar opens an issue with the error, the stack trace and the request that failed.",
+  },
+  {
+    icon: Bot,
+    title: "The agent writes a fix",
+    text: "I tag @claude on the issue. The agent finds the root cause and opens a pull request that explains it.",
+  },
+  {
+    icon: GitMerge,
+    title: "I review and merge",
+    text: "Once CI passes, I review the fix and merge it, and Vercel deploys it.",
+  },
+];
+
+// The sales assistant's MCP tools (src/mcp/tools/).
+const mcpTools = ["list_payment_links", "get_revenue_summary"];
+
+const mcpSafeguards = [
+  {
+    icon: Eye,
+    text: "Read-only: the tools can look at sales, never change them.",
+  },
+  {
+    icon: ShieldCheck,
+    text: "It reads through PayPilot's API, not the database, so the app's own checks apply to the AI too.",
+  },
+];
+
+// The rules the error-fixing agent works within: CLAUDE.md, the @claude
+// trigger in .github/workflows/claude.yml, and the CI check in ci.yml.
+const guardrails = [
+  {
+    icon: Hand,
+    title: "Starts only when I ask",
+    text: "The agent runs only when I tag @claude on an issue. An error alone never changes any code.",
+  },
+  {
+    icon: Lock,
+    title: "Payment code is off limits",
+    text: "If a fix needs the Stripe webhook or checkout, the agent stops and explains on the issue, and I make the change.",
+  },
+  {
+    icon: SearchCode,
+    title: "Fix the cause, not the report",
+    text: "Every fix explains the root cause. Hiding an error so Rollbar stops reporting it doesn't count as a fix.",
+  },
+  {
+    icon: FileLock,
+    title: "Small, scoped changes",
+    text: "One issue, one small pull request. No database, config, dependency or secret changes without asking.",
+  },
+  {
+    icon: ListChecks,
+    title: "CI must pass",
+    text: "Lint and a full type-checked build run on every pull request. I review a fix only once they pass.",
+  },
+  {
+    icon: UserCheck,
+    title: "A person merges",
+    text: "I review and merge every change myself before it goes live.",
+  },
+];
+
 const techStack = [
   "React",
   "TypeScript",
@@ -80,6 +170,10 @@ const techStack = [
   "PostgreSQL (Neon)",
   "Stripe",
   "Vercel",
+  "Claude Code",
+  "MCP",
+  "Rollbar",
+  "GitHub Actions",
 ];
 
 export function LandingPage() {
@@ -91,6 +185,7 @@ export function LandingPage() {
         <Hero />
         <HowItWorks />
         <Features />
+        <AiAgents />
         <TechStack />
         <ClosingCta />
       </main>
@@ -117,6 +212,12 @@ function SiteHeader() {
             className="hidden text-(--ink-muted) hover:text-(--ink) sm:inline"
           >
             Features
+          </a>
+          <a
+            href="#ai-agents"
+            className="hidden text-(--ink-muted) hover:text-(--ink) sm:inline"
+          >
+            AI agents
           </a>
           <GitHubLink variant="outline" size="sm" />
         </nav>
@@ -258,6 +359,155 @@ function Features() {
   );
 }
 
+// The AI agents built into PayPilot, and the guardrails around them.
+function AiAgents() {
+  return (
+    <section id="ai-agents" className="scroll-mt-16 border-t border-(--line)">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <SectionHeading eyebrow="AI agents">
+          AI agents built in,{" "}
+          <span className="text-gradient">with guardrails</span>
+        </SectionHeading>
+        <p className="mx-auto mt-4 max-w-2xl text-center leading-relaxed">
+          I built two AI agents into PayPilot. One turns errors from the live
+          app into fixes, and the other answers questions about your sales.
+          Guardrails I designed decide what they can touch, and I review and
+          merge every change.
+        </p>
+
+        <div className="mt-12 grid gap-5 lg:grid-cols-5">
+          <Card className={`${landingCardClasses} lg:col-span-3`}>
+            <AgentCardHeader
+              icon={Bot}
+              title="Error-fixing agent"
+              tag="Claude Code + Rollbar"
+            />
+            <CardContent className="px-0">
+              <ol className="mt-6 grid gap-5 sm:grid-cols-2">
+                {fixSteps.map((step, index) => (
+                  <li key={step.title} className="flex gap-3">
+                    <span className="lp-step-number">
+                      <span className="sr-only">Step </span>
+                      {index + 1}
+                    </span>
+                    <div>
+                      <p className="font-semibold text-(--ink)">{step.title}</p>
+                      <p className="mt-1 text-sm leading-relaxed">
+                        {step.text}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-6 border-t border-(--line) pt-5 text-sm">
+                A real run:{" "}
+                <ExternalLink href={ROLLBAR_ISSUE_URL}>
+                  Rollbar issue #25
+                </ExternalLink>{" "}
+                was fixed by the agent in{" "}
+                <ExternalLink href={AGENT_FIX_URL}>
+                  pull request #26
+                </ExternalLink>
+                .
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className={`${landingCardClasses} lg:col-span-2`}>
+            <AgentCardHeader
+              icon={MessageSquareText}
+              title="Sales assistant"
+              tag="MCP server"
+            />
+            <CardContent className="px-0">
+              <p className="mt-6 leading-relaxed">
+                Ask Claude "Which product earns the most?" and it answers from
+                PayPilot's data, using tools I built with the Model Context
+                Protocol (MCP).
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-2" aria-label="MCP tools">
+                {mcpTools.map((tool) => (
+                  <li key={tool}>
+                    <code className="rounded-md border border-(--line) bg-(--surface) px-2 py-1 text-sm text-(--ink)">
+                      {tool}
+                    </code>
+                  </li>
+                ))}
+              </ul>
+              <ul className="mt-5 flex flex-col gap-3">
+                {mcpSafeguards.map((safeguard) => (
+                  <li key={safeguard.text} className="flex gap-2.5 text-sm">
+                    <safeguard.icon
+                      className="mt-0.5 size-4 shrink-0 text-(--ink)"
+                      aria-hidden="true"
+                    />
+                    <span className="leading-relaxed">{safeguard.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* The margin is on a wrapper: .lp-card-title resets the heading's. */}
+        <div className="mt-16 text-center">
+          <h3 className="lp-card-title text-xl!">Guardrails I designed</h3>
+        </div>
+        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {guardrails.map((guardrail) => (
+            <li
+              key={guardrail.title}
+              className="flex gap-4 rounded-2xl border border-(--line) bg-(--surface) p-5"
+            >
+              <span
+                className="lp-icon-tile shrink-0 bg-white"
+                aria-hidden="true"
+              >
+                <guardrail.icon className="size-5" />
+              </span>
+              <div>
+                <h4 className="lp-card-title">{guardrail.title}</h4>
+                <p className="mt-1 text-sm leading-relaxed">{guardrail.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function AgentCardHeader({
+  icon: Icon,
+  title,
+  tag,
+}: {
+  icon: LucideIcon;
+  title: string;
+  tag: string;
+}) {
+  return (
+    <CardHeader className="flex flex-wrap items-center gap-3 px-0">
+      <span className="lp-icon-tile shrink-0" aria-hidden="true">
+        <Icon className="size-5" />
+      </span>
+      <CardTitle
+        role="heading"
+        aria-level={3}
+        className="lp-card-title leading-[inherit]"
+      >
+        {title}
+      </CardTitle>
+      <Badge
+        variant="outline"
+        className="rounded-full border-(--line) bg-white text-(--ink-muted)"
+      >
+        {tag}
+      </Badge>
+    </CardHeader>
+  );
+}
+
 function TechStack() {
   return (
     <section className="border-t border-(--line)">
@@ -349,6 +599,28 @@ function SiteFooter() {
 }
 
 /* ---------- Small building blocks ---------- */
+
+// A link to another site, in the body text. Opens in a new tab, and says so
+// to screen readers.
+function ExternalLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="font-medium text-(--ink) underline decoration-(--ink-muted) underline-offset-4 hover:decoration-(--ink)"
+    >
+      {children}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
 
 function Brand() {
   return (

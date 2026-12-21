@@ -4,6 +4,8 @@ PayPilot is a full-stack payment links application designed for content creators
 
 This MVP demonstrates modern frontend architecture, TypeScript, API integration, payment workflows, form handling, and full-stack collaboration between a React frontend and Node.js backend.
 
+It also has **two AI agents I built into it, with guardrails I designed**: an agent that turns errors from the live app into reviewed fixes, and an MCP server that lets Claude answer questions about your sales. See [AI Agents and Guardrails](#-ai-agents-and-guardrails).
+
 **🔗 Live demo: [paypilot-nz.vercel.app](https://paypilot-nz.vercel.app)**
 
 Click **Try the demo** to open the creator dashboard with sample data (no sign-up needed). Create a payment link, open it, and pay with Stripe's test card `4242 4242 4242 4242` (any future expiry date and any CVC). The payment appears in the dashboard once Stripe's webhook confirms it.
@@ -42,6 +44,8 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 - **Stripe webhook** that verifies every event's signature before recording a payment as succeeded
 - **Payment confirmation page** that waits for the webhook, then shows the receipt (and the download link for digital products)
 - **Demo mode** with realistic sample data and a reset script (`npm run db:seed`)
+- **Error tracking with Rollbar**: errors from the browser and the API are reported with the deployed commit, and each new one opens a GitHub issue
+- **Error-fixing agent**: Claude Code, running in GitHub Actions, finds the root cause of a reported error and opens a pull request with the fix, within the guardrails below
 - **MCP server for AI assistants**: Claude Code can answer questions such as "How much did Portfolio Review earn in November?" through PayPilot's API (see [src/mcp/README.md](src/mcp/README.md))
 
 ### In progress
@@ -52,6 +56,59 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 - **Payment Links** page
 - **Authentication** and multiple sellers
 - **Automated tests** for the payment flow and the Stripe webhook
+
+## 🤖 AI Agents and Guardrails
+
+I designed and built two AI agents into PayPilot, and the guardrails that decide what they can touch. I review and merge every change myself.
+
+### Error-fixing agent
+
+When something breaks in the live app, the error becomes a GitHub issue, and an agent proposes a fix:
+
+```text
+Error in the live app (browser or API)
+        │  Rollbar records it, with the stack trace and the request
+        ▼
+GitHub issue, opened by Rollbar's GitHub integration
+        │  I comment "@claude please fix this error"
+        ▼
+Claude Code agent (GitHub Actions) finds the root cause
+        │  and opens a pull request that explains the cause and the fix
+        ▼
+CI: lint + type-checked build must pass
+        │
+        ▼
+I review and merge, and Vercel deploys
+```
+
+- **Error tracking**: Rollbar reports errors from the browser (`src/client/lib/errorReporting.ts`) and from the Express API (`src/server/lib/errorReporting.ts`), tagged with the environment and the deployed commit. Source maps turn minified browser stack traces back into source lines, and only errors from PayPilot's own scripts are reported, so browser-extension noise doesn't become issues.
+- **The agent**: Claude Code runs in GitHub Actions (`.github/workflows/claude.yml`) and follows the rules in [CLAUDE.md](CLAUDE.md).
+
+**A real run:** a request without a currency crashed the create-payment-link API with a `TypeError`. Rollbar opened [issue #25](https://github.com/helenkyryliuk/paypilot/issues/25). I tagged `@claude`, and in under two minutes the agent traced it to a missing check and opened [PR #26](https://github.com/helenkyryliuk/paypilot/pull/26). The fix returns a clear `400 Currency is required` instead of crashing, and the PR explains the root cause. CI passed, and I reviewed and merged it.
+
+### Sales assistant (MCP server)
+
+An [MCP](https://modelcontextprotocol.io) server lets Claude answer questions such as "Which product earns the most?" from PayPilot's data, with two tools: `list_payment_links` and `get_revenue_summary`.
+
+- **Read-only**: the tools can look at sales, never change them.
+- **Through the API, not the database**: the tools call PayPilot's REST API, so the app's own checks apply to the AI too.
+
+Setup and usage: [src/mcp/README.md](src/mcp/README.md).
+
+### Guardrails
+
+| Guardrail | How it works |
+| --- | --- |
+| **Starts only when I ask** | The agent runs only when I tag `@claude` on an issue (`.github/workflows/claude.yml`). An error alone never changes any code. |
+| **Payment code is off limits** | The Stripe webhook, payments controller and checkout code are off limits. If a fix needs them, the agent stops and explains on the issue, and I make the change. |
+| **Fix the cause, not the report** | Every PR explains the root cause. Hiding an error (for example with an empty `catch`) so Rollbar stops reporting it doesn't count as a fix. |
+| **Small, scoped changes** | One issue, one small PR. No database schema, migration, deployment config, environment variable or dependency changes without asking first, and never any secrets. |
+| **Ask when unclear** | If an issue is unclear, the agent asks a question on it instead of guessing. |
+| **CI must pass** | Lint and a full type-checked build run on every pull request (`.github/workflows/ci.yml`, read-only permissions). I review a fix only once CI is green. |
+| **A person merges** | I review and merge every pull request myself before it goes live. |
+| **Read-only data for the AI** | The MCP tools only read, and only through the API. |
+
+The agent's rules live in [CLAUDE.md](CLAUDE.md), which Claude Code reads before every task.
 
 ## 🛠 Tech Stack
 
@@ -75,6 +132,13 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 - PostgreSQL
 - Neon
 - Stripe API
+
+### AI and automation
+
+- Claude Code (agent in GitHub Actions)
+- Model Context Protocol (MCP) TypeScript SDK
+- Rollbar (error tracking, with its GitHub integration)
+- GitHub Actions (CI and the agent)
 
 ### Testing (planned)
 
@@ -350,9 +414,13 @@ DATABASE_URL=your_neon_database_url
 STRIPE_SECRET_KEY=your_stripe_test_secret_key
 STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
 PORT=5000
+# Optional: Rollbar server token. Unset: errors are only logged.
+# ROLLBAR_SERVER_TOKEN=your_rollbar_post_server_item_token
 
 # Browser (Vite builds VITE_* variables into the frontend)
 VITE_STRIPE_PUBLISHABLE_KEY=your_stripe_test_publishable_key
+# Optional: Rollbar browser token (public by design: it can only send errors).
+# VITE_ROLLBAR_CLIENT_TOKEN=your_rollbar_post_client_item_token
 
 # Optional: production shows only the landing page unless this is "true".
 # Local development always has the app on.
@@ -486,6 +554,7 @@ The project focuses on demonstrating:
 - Maintainable component design
 - Form architecture
 - Accessibility
+- AI agents with guardrails
 - Automated testing (in progress)
 - Error and edge-case handling
 - Product-focused frontend development
