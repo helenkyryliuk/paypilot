@@ -11,6 +11,7 @@ import { DashboardPage } from "./DashboardPage.tsx";
 import { PaymentLinksPage } from "./PaymentLinksPage.tsx";
 import { AnalyticsPage } from "./AnalyticsPage.tsx";
 import { LandingPage } from "./LandingPage.tsx";
+import { RootLayout } from "./RootLayout.tsx";
 import { PublicPaymentPage } from "./payment/PublicPaymentPage.tsx";
 import { PaymentSuccessPage } from "./payment/PaymentSuccessPage.tsx";
 import { isAppEnabled } from "./lib/featureFlags.ts";
@@ -46,14 +47,19 @@ const appRoutes: RouteObject[] = [
 
 const router = createBrowserRouter([
   {
-    path: "/",
-    element: <LandingPage />,
-  },
-  ...(isAppEnabled ? appRoutes : []),
-  // Any unknown address (or an app page while the app is off) goes home.
-  {
-    path: "*",
-    element: <Navigate to="/" replace />,
+    element: <RootLayout />,
+    children: [
+      {
+        path: "/",
+        element: <LandingPage />,
+      },
+      ...(isAppEnabled ? appRoutes : []),
+      // Any unknown address (or an app page while the app is off) goes home.
+      {
+        path: "*",
+        element: <Navigate to="/" replace />,
+      },
+    ],
   },
 ]);
 
