@@ -118,11 +118,15 @@ export function CreatePaymentPage() {
             Create a product and share its link to start getting paid.
           </div>
 
-          <div className="flex flex-row items-start gap-4 w-full">
+          {/* Stacked (form, then preview) below 1024px, side by side from
+              there. Side by side needs about 1000px for the sidebar and both
+              columns, so on phones and tablets it scrolled sideways (WCAG
+              1.4.10). */}
+          <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
             {isSubmitSuccessful && slug ? (
               // Same card style as the form (see the Card below), so both states
               // of the page look the same.
-              <div className="cp-form m-7 mt-5 mb-9 w-full rounded-3xl border border-[#e7eaf0] bg-white p-6 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)] sm:max-w-md">
+              <div className="cp-form m-7 mt-5 mb-9 rounded-3xl lg:w-full border border-[#e7eaf0] bg-white p-6 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)] sm:max-w-md">
                 <div className="flex items-start gap-3 mb-6">
                   <div className="flex">
                     <div className="icon-circle-wrapper">
@@ -186,7 +190,7 @@ export function CreatePaymentPage() {
                 </Button>
               </div>
             ) : (
-              <Card className="cp-form m-7 mt-5 mb-9 w-full rounded-3xl border border-[#e7eaf0] ring-0 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)] sm:max-w-md">
+              <Card className="cp-form m-7 mt-5 mb-9 rounded-3xl lg:w-full border border-[#e7eaf0] ring-0 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)] sm:max-w-md">
                 <CardHeader>
                   <CardTitle>Payment Details</CardTitle>
                   <CardDescription>
@@ -399,7 +403,10 @@ export function CreatePaymentPage() {
                 </CardFooter>
               </Card>
             )}
-            <div>
+            {/* When stacked: min-w-0 lets the preview shrink to the column,
+                and mx-7 lines it up with the form card. Side by side, both
+                go back to how they were. */}
+            <div className="mx-7 min-w-0 lg:mx-0 lg:min-w-auto">
               <div className="mt-5">
                 <CustomerPreview
                   productName={watchAllFields.productName}
