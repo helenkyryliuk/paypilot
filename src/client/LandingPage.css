@@ -99,3 +99,19 @@
     rgb(22 131 216 / 0.07)
   );
 }
+
+/* Numbered circle for the issue-fixing agent's steps. Dark text on the light
+   tile keeps the number well above WCAG AA contrast. */
+.lp-step-number {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+}
