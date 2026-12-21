@@ -38,13 +38,13 @@ import {
 
 const GITHUB_REPO_URL = "https://github.com/helenkyryliuk/paypilot";
 const LINKEDIN_URL = "https://www.linkedin.com/in/helenkyryliuk/";
-// Real runs of the issue-fixing agent: an issue I wrote and one Rollbar
-// opened, each with the pull request that fixed it.
+// Real runs of the issue-fixing agent: a bug report written by a person and
+// an issue Rollbar opened, each with the pull request that fixed it.
 const agentRuns = [
   {
     issue: 19,
     pullRequest: 20,
-    label: "an issue I wrote",
+    label: "a bug report from a person",
   },
   {
     issue: 25,
@@ -101,12 +101,12 @@ const fixSteps = [
   {
     icon: Bug,
     title: "An issue opens",
-    text: "I write one, or Rollbar opens one automatically when the live app hits an error, with the stack trace.",
+    text: "Someone writes one, or Rollbar opens one automatically when the live app hits an error, with the stack trace.",
   },
   {
     icon: Hand,
-    title: "I ask the agent",
-    text: "I tag @claude on the issue. Nothing happens until I do.",
+    title: "A maintainer asks the agent",
+    text: "A maintainer tags @claude on the issue. Nothing happens until they do.",
   },
   {
     icon: Bot,
@@ -115,8 +115,8 @@ const fixSteps = [
   },
   {
     icon: GitMerge,
-    title: "I review and merge",
-    text: "I check the branch, on my own or with Claude Code, and decide whether to open a pull request. Once CI passes, I merge it.",
+    title: "A person reviews and merges",
+    text: "The maintainer checks the branch, alone or with Claude Code, and decides whether to open a pull request. Once CI passes, they merge it.",
   },
 ];
 
@@ -139,13 +139,13 @@ const mcpSafeguards = [
 const guardrails = [
   {
     icon: Hand,
-    title: "Starts only when I ask",
-    text: "The agent runs only when I tag @claude on an issue. An error alone never changes any code.",
+    title: "Starts only when asked",
+    text: "The agent runs only when a maintainer tags @claude on an issue. An error alone never changes any code.",
   },
   {
     icon: Lock,
     title: "Payment code is off limits",
-    text: "If a fix needs the Stripe webhook or checkout, the agent stops and explains on the issue, and I make the change.",
+    text: "If a fix needs the Stripe webhook or checkout, the agent stops and explains on the issue, and a person makes the change.",
   },
   {
     icon: SearchCode,
@@ -160,12 +160,12 @@ const guardrails = [
   {
     icon: ListChecks,
     title: "CI must pass",
-    text: "Lint and a full type-checked build run on every pull request. I review a fix only once they pass.",
+    text: "Lint and a full type-checked build run on every pull request. A fix is reviewed only once they pass.",
   },
   {
     icon: UserCheck,
-    title: "I decide what ships",
-    text: "The agent only pushes a branch. I review it, open the pull request and merge it myself.",
+    title: "A person decides what ships",
+    text: "The agent only pushes a branch. A person reviews it, opens the pull request and merges it.",
   },
 ];
 
@@ -379,11 +379,11 @@ function BuiltInAi() {
           <span className="text-gradient">with guardrails</span>
         </SectionHeading>
         <p className="mx-auto mt-4 max-w-2xl text-center leading-relaxed">
-          I built an AI agent that fixes GitHub issues, including the ones
-          Rollbar opens when the live app hits an error. I also built an MCP
+          PayPilot has an AI agent that fixes GitHub issues, including the ones
+          Rollbar opens when the live app hits an error. It also has an MCP
           server, a sales assistant that lets AI apps like Claude answer
-          questions about your sales. Guardrails I designed decide what they can
-          touch, and I review and merge every change.
+          questions about your sales. Guardrails decide what they can touch, and
+          a person reviews and merges every change.
         </p>
 
         <div className="mt-12 grid gap-5 lg:grid-cols-5">
@@ -442,8 +442,8 @@ function BuiltInAi() {
             <CardContent className="px-0">
               <p className="mt-6 leading-relaxed">
                 Ask Claude "Which product earns the most?" and it answers from
-                PayPilot's data, using tools I built with the Model Context
-                Protocol (MCP).
+                PayPilot's data, using the tools in PayPilot's Model Context
+                Protocol (MCP) server.
               </p>
               <ul className="mt-4 flex flex-wrap gap-2" aria-label="MCP tools">
                 {mcpTools.map((tool) => (
@@ -471,7 +471,7 @@ function BuiltInAi() {
 
         {/* The margin is on a wrapper: .lp-card-title resets the heading's. */}
         <div className="mt-16 text-center">
-          <h3 className="lp-card-title text-xl!">Guardrails I designed</h3>
+          <h3 className="lp-card-title text-xl!">Guardrails</h3>
         </div>
         <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {guardrails.map((guardrail) => (
