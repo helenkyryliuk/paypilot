@@ -116,30 +116,43 @@
   background: var(--surface);
 }
 
-/* Hero checkout preview: the card details type themselves, then "Payment
-   received" glides in. Plays once and ends on the plain, unanimated styles, so
-   people who prefer reduced motion simply see the finished picture. */
-@media (prefers-reduced-motion: no-preference) {
-  .lp-type-char {
-    animation: lp-type-char 160ms ease-out backwards;
-  }
+/* Hero checkout preview: card details are typed into the fields one by one,
+   then "Payment received" glides in. The timing lives in LandingPage.tsx. */
+.lp-fake-input {
+  transition:
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
 
-  /* Starts shortly after the last field (CVC) is typed. */
-  .lp-payment-toast {
-    animation: lp-payment-toast 1100ms cubic-bezier(0.16, 1, 0.3, 1) 3400ms
-      backwards;
-  }
+.lp-fake-input[data-focused="true"] {
+  border-color: var(--brand-teal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-teal) 18%, transparent);
+}
 
-  /* Hold the first frame until the preview is on screen. */
-  .lp-checkout-preview[data-playing="false"]
-    :is(.lp-type-char, .lp-payment-toast) {
-    animation-play-state: paused;
+/* The negative margin stops the cursor from taking up any width. */
+.lp-text-cursor {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.2em;
+  margin-right: -1.5px;
+  vertical-align: text-bottom;
+  background: var(--ink);
+  animation: lp-text-cursor 1.06s step-end infinite;
+}
+
+@keyframes lp-text-cursor {
+  50% {
+    opacity: 0;
   }
 }
 
-@keyframes lp-type-char {
-  from {
-    opacity: 0;
+.lp-payment-toast[data-visible="false"] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lp-payment-toast[data-visible="true"] {
+    animation: lp-payment-toast 1100ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 

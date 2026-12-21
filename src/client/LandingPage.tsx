@@ -1,5 +1,11 @@
 // Public landing page at "/".
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Link } from "react-router";
 import {
   ArrowRight,
@@ -754,18 +760,68 @@ function GitHubMark({ className }: { className?: string }) {
   );
 }
 
-// An illustration of PayPilot's checkout page, built from HTML (not a
-// screenshot) so it stays sharp at any size. Not interactive.
-// The card details type themselves, then "Payment received" glides in, once.
-// The motion is CSS (see .lp-type-char and .lp-payment-toast); it waits until
-// the card is on screen, because on phones it sits below the headline.
-function CheckoutPreview() {
-  const previewRef = useRef<HTMLDivElement>(null);
+// The card details typed in the hero's checkout preview. `delays` is the pause
+// before each digit, in milliseconds: uneven on purpose, like a person typing,
+// with longer pauses between groups of digits.
+const typedFields = [
+  {
+    id: "card",
+    value: "4242 4242 4242 4242",
+    delays: [
+      450, 120, 95, 130, 230, 105, 90, 125, 260, 95, 115, 85, 210, 110, 90, 140,
+    ],
+  },
+  { id: "expiry", value: "12 / 29", delays: [330, 135, 240, 120] },
+  { id: "cvc", value: "123", delays: [340, 125, 145] },
+] as const;
+
+type TypedFieldId = (typeof typedFields)[number]["id"];
+
+type TypingFrame = {
+  // How long to wait before showing this frame, in milliseconds.
+  delay: number;
+  focused: TypedFieldId | null;
+  text: Record<TypedFieldId, string>;
+};
+
+const typingFrames = buildTypingFrames();
+const lastFrameIndex = typingFrames.length - 1;
+
+function buildTypingFrames(): TypingFrame[] {
+  let text = { card: "", expiry: "", cvc: "" };
+  const frames: TypingFrame[] = [{ delay: 0, focused: null, text }];
+
+  for (const { id, value, delays } of typedFields) {
+    // Focus moves to the field before its first digit is typed.
+    frames.push({ delay: id === "card" ? 600 : 280, focused: id, text });
+
+    // Like a real card form, spaces and the "/" fill in by themselves, so each
+    // key press is one digit plus any separator after it.
+    const keyPresses = value.match(/\d\D*/g) ?? [];
+    keyPresses.forEach((keyPress, index) => {
+      text = { ...text, [id]: text[id] + keyPress };
+      frames.push({ delay: delays[index], focused: id, text });
+    });
+  }
+
+  // Leave the last field. This is also when "Payment received" appears.
+  frames.push({ delay: 600, focused: null, text });
+  return frames;
+}
+
+// Plays typingFrames once, starting when `ref` is on screen, because on phones
+// the preview sits below the headline. People who prefer reduced motion get
+// the finished picture straight away.
+function useTypingFrame(ref: RefObject<HTMLElement | null>) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [frameIndex, setFrameIndex] = useState(() =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? lastFrameIndex
+      : 0,
+  );
 
   useEffect(() => {
-    const preview = previewRef.current;
-    if (!preview) return;
+    if (!ref.current) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -775,17 +831,39 @@ function CheckoutPreview() {
       },
       { threshold: 0.5 },
     );
-    observer.observe(preview);
+    observer.observe(ref.current);
     return () => observer.disconnect();
-  }, []);
+  }, [ref]);
+
+  useEffect(() => {
+    if (!isPlaying || frameIndex >= lastFrameIndex) return;
+
+    const timer = setTimeout(
+      () => setFrameIndex(frameIndex + 1),
+      typingFrames[frameIndex + 1].delay,
+    );
+    return () => clearTimeout(timer);
+  }, [isPlaying, frameIndex]);
+
+  return {
+    ...typingFrames[frameIndex],
+    isFinished: frameIndex === lastFrameIndex,
+  };
+}
+
+// An illustration of PayPilot's checkout page, built from HTML (not a
+// screenshot) so it stays sharp at any size. Not interactive.
+// The card details are typed in, then "Payment received" glides in, once.
+function CheckoutPreview() {
+  const previewRef = useRef<HTMLDivElement>(null);
+  const { focused, text, isFinished } = useTypingFrame(previewRef);
 
   return (
     <div
       ref={previewRef}
-      data-playing={isPlaying}
       role="img"
       aria-label="Preview of a PayPilot checkout page for a NZ$120 coaching session"
-      className="lp-checkout-preview relative mx-auto w-full max-w-sm"
+      className="relative mx-auto w-full max-w-sm"
     >
       <div className="rounded-3xl border border-(--line) bg-white p-6 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)]">
         <div className="flex items-center gap-3">
@@ -807,10 +885,22 @@ function CheckoutPreview() {
         </div>
 
         <div className="mt-5 space-y-3">
-          <FakeField label="Card number" value="4242 4242 4242 4242" typeAt={600} />
+          <FakeField
+            label="Card number"
+            value={text.card}
+            isFocused={focused === "card"}
+          />
           <div className="grid grid-cols-2 gap-3">
-            <FakeField label="Expiry" value="12 / 29" typeAt={2000} />
-            <FakeField label="CVC" value="123" typeAt={2700} />
+            <FakeField
+              label="Expiry"
+              value={text.expiry}
+              isFocused={focused === "expiry"}
+            />
+            <FakeField
+              label="CVC"
+              value={text.cvc}
+              isFocused={focused === "cvc"}
+            />
           </div>
         </div>
 
@@ -823,7 +913,10 @@ function CheckoutPreview() {
         </p>
       </div>
 
-      <div className="lp-payment-toast absolute -top-5 -right-3 flex items-center gap-2.5 rounded-2xl border border-(--line) bg-white px-4 py-3 shadow-lg sm:-right-10">
+      <div
+        data-visible={isFinished}
+        className="lp-payment-toast absolute -top-5 -right-3 flex items-center gap-2.5 rounded-2xl border border-(--line) bg-white px-4 py-3 shadow-lg sm:-right-10"
+      >
         <CircleCheck className="size-5 text-(--brand-green)" aria-hidden="true" />
         <div className="text-xs">
           <p className="font-semibold text-(--ink)">Payment received</p>
@@ -834,33 +927,29 @@ function CheckoutPreview() {
   );
 }
 
-// Time between typed characters, in milliseconds.
-const TYPING_STEP_MS = 60;
-
-// `typeAt` is when the field starts typing, in milliseconds. Every character is
-// in the page from the start and only revealed, so nothing shifts as it types.
 function FakeField({
   label,
   value,
-  typeAt,
+  isFocused,
 }: {
   label: string;
   value: string;
-  typeAt: number;
+  isFocused: boolean;
 }) {
   return (
     <div>
       <p className="mb-1 text-xs font-medium text-(--ink)">{label}</p>
-      <div className="rounded-lg border border-(--line) px-3 py-2 text-sm whitespace-pre text-(--ink-muted)">
-        {Array.from(value, (character, index) => (
-          <span
-            key={index}
-            className="lp-type-char"
-            style={{ animationDelay: `${typeAt + index * TYPING_STEP_MS}ms` }}
-          >
-            {character}
-          </span>
-        ))}
+      <div
+        data-focused={isFocused}
+        className="lp-fake-input rounded-lg border border-(--line) px-3 py-2 text-sm text-(--ink-muted)"
+      >
+        {/* At least one line tall, so the card keeps its size while empty. */}
+        <div className="min-h-[1lh] whitespace-pre">
+          {value}
+          {/* The key restarts the blink on every key press, so the cursor
+              stays solid while typing, like a real one. */}
+          {isFocused && <span key={value} className="lp-text-cursor" />}
+        </div>
       </div>
     </div>
   );
