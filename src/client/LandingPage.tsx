@@ -6,7 +6,6 @@ import {
   Bot,
   Bug,
   ChartNoAxesCombined,
-  CircleAlert,
   CircleCheck,
   Clock,
   CreditCard,
@@ -39,10 +38,20 @@ import {
 
 const GITHUB_REPO_URL = "https://github.com/helenkyryliuk/paypilot";
 const LINKEDIN_URL = "https://www.linkedin.com/in/helenkyryliuk/";
-// A real run of the error-fixing agent: the issue Rollbar opened, and the
-// agent's fix.
-const ROLLBAR_ISSUE_URL = `${GITHUB_REPO_URL}/issues/25`;
-const AGENT_FIX_URL = `${GITHUB_REPO_URL}/pull/26`;
+// Real runs of the issue-fixing agent: an issue I wrote and one Rollbar
+// opened, each with the pull request that fixed it.
+const agentRuns = [
+  {
+    issue: 19,
+    pullRequest: 20,
+    label: "an issue I wrote",
+  },
+  {
+    issue: 25,
+    pullRequest: 26,
+    label: "an error Rollbar reported",
+  },
+];
 
 const steps = [
   {
@@ -86,28 +95,28 @@ const features = [
   },
 ];
 
-// How a production error becomes a merged fix (see CLAUDE.md, "Fixing errors
-// reported by Rollbar").
+// How a GitHub issue becomes a merged fix (see CLAUDE.md and
+// .github/workflows/claude.yml).
 const fixSteps = [
   {
-    icon: CircleAlert,
-    title: "Rollbar catches an error",
-    text: "An error happens in the live app, in the browser or on the server.",
+    icon: Bug,
+    title: "An issue opens",
+    text: "I write one, or Rollbar opens one automatically when the live app hits an error, with the stack trace.",
   },
   {
-    icon: Bug,
-    title: "A GitHub issue opens",
-    text: "Rollbar opens an issue with the error, the stack trace and the request that failed.",
+    icon: Hand,
+    title: "I ask the agent",
+    text: "I tag @claude on the issue. Nothing happens until I do.",
   },
   {
     icon: Bot,
-    title: "The agent writes a fix",
-    text: "I tag @claude on the issue. The agent finds the root cause and opens a pull request that explains it.",
+    title: "It fixes it on a branch",
+    text: "The agent finds the root cause, commits a fix to a new branch and explains it on the issue.",
   },
   {
     icon: GitMerge,
     title: "I review and merge",
-    text: "Once CI passes, I review the fix and merge it, and Vercel deploys it.",
+    text: "I check the branch, on my own or with Claude Code, and decide whether to open a pull request. Once CI passes, I merge it.",
   },
 ];
 
@@ -125,7 +134,7 @@ const mcpSafeguards = [
   },
 ];
 
-// The rules the error-fixing agent works within: CLAUDE.md, the @claude
+// The rules the issue-fixing agent works within: CLAUDE.md, the @claude
 // trigger in .github/workflows/claude.yml, and the CI check in ci.yml.
 const guardrails = [
   {
@@ -155,8 +164,8 @@ const guardrails = [
   },
   {
     icon: UserCheck,
-    title: "A person merges",
-    text: "I review and merge every change myself before it goes live.",
+    title: "I decide what ships",
+    text: "The agent only pushes a branch. I review it, open the pull request and merge it myself.",
   },
 ];
 
@@ -185,7 +194,7 @@ export function LandingPage() {
         <Hero />
         <HowItWorks />
         <Features />
-        <AiAgents />
+        <BuiltInAi />
         <TechStack />
         <ClosingCta />
       </main>
@@ -214,10 +223,10 @@ function SiteHeader() {
             Features
           </a>
           <a
-            href="#ai-agents"
+            href="#built-in-ai"
             className="hidden text-(--ink-muted) hover:text-(--ink) sm:inline"
           >
-            AI agents
+            Built-in AI
           </a>
           <GitHubLink variant="outline" size="sm" />
         </nav>
@@ -359,28 +368,30 @@ function Features() {
   );
 }
 
-// The AI agents built into PayPilot, and the guardrails around them.
-function AiAgents() {
+// The AI built into PayPilot: an issue-fixing agent and an MCP server, and
+// the guardrails around them.
+function BuiltInAi() {
   return (
-    <section id="ai-agents" className="scroll-mt-16 border-t border-(--line)">
+    <section id="built-in-ai" className="scroll-mt-16 border-t border-(--line)">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <SectionHeading eyebrow="AI agents">
-          AI agents built in,{" "}
+        <SectionHeading eyebrow="Built-in AI">
+          An AI agent and an MCP server,{" "}
           <span className="text-gradient">with guardrails</span>
         </SectionHeading>
         <p className="mx-auto mt-4 max-w-2xl text-center leading-relaxed">
-          I built two AI agents into PayPilot. One turns errors from the live
-          app into fixes, and the other answers questions about your sales.
-          Guardrails I designed decide what they can touch, and I review and
-          merge every change.
+          I built an AI agent that fixes GitHub issues, including the ones
+          Rollbar opens when the live app hits an error. I also built an MCP
+          server, a sales assistant that lets AI apps like Claude answer
+          questions about your sales. Guardrails I designed decide what they can
+          touch, and I review and merge every change.
         </p>
 
         <div className="mt-12 grid gap-5 lg:grid-cols-5">
           <Card className={`${landingCardClasses} lg:col-span-3`}>
             <AgentCardHeader
               icon={Bot}
-              title="Error-fixing agent"
-              tag="Claude Code + Rollbar"
+              title="Issue-fixing agent"
+              tag="Claude Code + GitHub Actions"
             />
             <CardContent className="px-0">
               <ol className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -399,17 +410,26 @@ function AiAgents() {
                   </li>
                 ))}
               </ol>
-              <p className="mt-6 border-t border-(--line) pt-5 text-sm">
-                A real run:{" "}
-                <ExternalLink href={ROLLBAR_ISSUE_URL}>
-                  Rollbar issue #25
-                </ExternalLink>{" "}
-                was fixed by the agent in{" "}
-                <ExternalLink href={AGENT_FIX_URL}>
-                  pull request #26
-                </ExternalLink>
-                .
-              </p>
+              <div className="mt-6 border-t border-(--line) pt-5 text-sm">
+                <p>Real runs:</p>
+                <ul className="mt-2 flex flex-col gap-1.5">
+                  {agentRuns.map((run) => (
+                    <li key={run.issue}>
+                      <ExternalLink
+                        href={`${GITHUB_REPO_URL}/issues/${run.issue}`}
+                      >
+                        Issue #{run.issue}
+                      </ExternalLink>{" "}
+                      ({run.label}), fixed in{" "}
+                      <ExternalLink
+                        href={`${GITHUB_REPO_URL}/pull/${run.pullRequest}`}
+                      >
+                        pull request #{run.pullRequest}
+                      </ExternalLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </CardContent>
           </Card>
 

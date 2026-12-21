@@ -100,7 +100,7 @@
   );
 }
 
-/* Numbered circle for the error-fixing agent's steps. Dark text on the light
+/* Numbered circle for the issue-fixing agent's steps. Dark text on the light
    tile keeps the number well above WCAG AA contrast. */
 .lp-step-number {
   display: grid;

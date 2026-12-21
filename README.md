@@ -4,7 +4,7 @@ PayPilot is a full-stack payment links application designed for content creators
 
 This MVP demonstrates modern frontend architecture, TypeScript, API integration, payment workflows, form handling, and full-stack collaboration between a React frontend and Node.js backend.
 
-It also has **two AI agents I built into it, with guardrails I designed**: an agent that turns errors from the live app into reviewed fixes, and an MCP server that lets Claude answer questions about your sales. See [AI Agents and Guardrails](#-ai-agents-and-guardrails).
+It also has **AI built in, with guardrails I designed**: an AI agent that fixes GitHub issues (including the ones Rollbar opens when the live app hits an error), and an MCP server, a sales assistant that lets AI apps like Claude answer questions about your sales. See [Built-in AI and Guardrails](#-built-in-ai-and-guardrails).
 
 **🔗 Live demo: [paypilot-nz.vercel.app](https://paypilot-nz.vercel.app)**
 
@@ -45,7 +45,7 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 - **Payment confirmation page** that waits for the webhook, then shows the receipt (and the download link for digital products)
 - **Demo mode** with realistic sample data and a reset script (`npm run db:seed`)
 - **Error tracking with Rollbar**: errors from the browser and the API are reported with the deployed commit, and each new one opens a GitHub issue
-- **Error-fixing agent**: Claude Code, running in GitHub Actions, finds the root cause of a reported error and opens a pull request with the fix, within the guardrails below
+- **Issue-fixing agent**: when I tag `@claude` on an issue, Claude Code (in GitHub Actions) finds the root cause and commits a fix to a new branch, for me to review and merge, within the guardrails below
 - **MCP server for AI assistants**: Claude Code can answer questions such as "How much did Portfolio Review earn in November?" through PayPilot's API (see [src/mcp/README.md](src/mcp/README.md))
 
 ### In progress
@@ -57,38 +57,50 @@ The demo runs in Stripe **test mode**, so no real money moves. Editing and delet
 - **Authentication** and multiple sellers
 - **Automated tests** for the payment flow and the Stripe webhook
 
-## 🤖 AI Agents and Guardrails
+## 🤖 Built-in AI and Guardrails
 
-I designed and built two AI agents into PayPilot, and the guardrails that decide what they can touch. I review and merge every change myself.
+I built AI into PayPilot: an **issue-fixing agent**, and an **MCP server** that works as a sales assistant for AI apps. I also designed the guardrails that decide what they can touch. I review and merge every change myself.
 
-### Error-fixing agent
+### Issue-fixing agent
 
-When something breaks in the live app, the error becomes a GitHub issue, and an agent proposes a fix:
+One agent, with two ways for issues to reach it:
 
 ```text
-Error in the live app (browser or API)
-        │  Rollbar records it, with the stack trace and the request
-        ▼
-GitHub issue, opened by Rollbar's GitHub integration
-        │  I comment "@claude please fix this error"
-        ▼
-Claude Code agent (GitHub Actions) finds the root cause
-        │  and opens a pull request that explains the cause and the fix
-        ▼
+Issue I write             Error in the live app (browser or API)
+     │                         │  Rollbar records it, with the stack trace
+     │                         ▼
+     │                    Issue opened by Rollbar's GitHub integration
+     │                         │
+     └────────────┬────────────┘
+                  ▼
+GitHub issue: I comment "@claude please fix this"
+                  │
+                  ▼
+Claude Code agent (GitHub Actions) finds the root cause,
+commits a fix to a new branch, and explains it on the issue
+                  │
+                  ▼
+I check the branch (on my own or with Claude Code)
+and decide whether to open a pull request
+                  │
+                  ▼
 CI: lint + type-checked build must pass
-        │
-        ▼
-I review and merge, and Vercel deploys
+                  │
+                  ▼
+I merge, and Vercel deploys
 ```
 
-- **Error tracking**: Rollbar reports errors from the browser (`src/client/lib/errorReporting.ts`) and from the Express API (`src/server/lib/errorReporting.ts`), tagged with the environment and the deployed commit. Source maps turn minified browser stack traces back into source lines, and only errors from PayPilot's own scripts are reported, so browser-extension noise doesn't become issues.
-- **The agent**: Claude Code runs in GitHub Actions (`.github/workflows/claude.yml`) and follows the rules in [CLAUDE.md](CLAUDE.md).
+- **The agent**: Claude Code runs in GitHub Actions (`.github/workflows/claude.yml`) and follows the rules in [CLAUDE.md](CLAUDE.md). It only pushes a branch and comments on the issue. Opening the pull request is my decision.
+- **Rollbar**: reports errors from the browser (`src/client/lib/errorReporting.ts`) and from the Express API (`src/server/lib/errorReporting.ts`), tagged with the environment and the deployed commit. Source maps turn minified browser stack traces back into source lines, and only errors from PayPilot's own scripts are reported, so browser-extension noise doesn't become issues. Rollbar's GitHub integration opens an issue for each new error, and CLAUDE.md has extra rules for fixing those.
 
-**A real run:** a request without a currency crashed the create-payment-link API with a `TypeError`. Rollbar opened [issue #25](https://github.com/helenkyryliuk/paypilot/issues/25). I tagged `@claude`, and in under two minutes the agent traced it to a missing check and opened [PR #26](https://github.com/helenkyryliuk/paypilot/pull/26). The fix returns a clear `400 Currency is required` instead of crashing, and the PR explains the root cause. CI passed, and I reviewed and merged it.
+**Real runs:**
+
+- **An issue I wrote**: the copy button on "Payment link created" didn't copy ([issue #19](https://github.com/helenkyryliuk/paypilot/issues/19)). I tagged `@claude`, the agent fixed it on a branch, and I opened and merged [PR #20](https://github.com/helenkyryliuk/paypilot/pull/20).
+- **An error Rollbar reported**: a request without a currency crashed the create-payment-link API with a `TypeError`, and Rollbar opened [issue #25](https://github.com/helenkyryliuk/paypilot/issues/25). I tagged `@claude`, and in under two minutes the agent traced it to a missing check and pushed a fix to a branch. I opened [PR #26](https://github.com/helenkyryliuk/paypilot/pull/26), which returns a clear `400 Currency is required` instead of crashing and explains the root cause. CI passed, and I reviewed and merged it.
 
 ### Sales assistant (MCP server)
 
-An [MCP](https://modelcontextprotocol.io) server lets Claude answer questions such as "Which product earns the most?" from PayPilot's data, with two tools: `list_payment_links` and `get_revenue_summary`.
+An [MCP](https://modelcontextprotocol.io) server that gives AI apps such as Claude Code and Claude Desktop two tools, `list_payment_links` and `get_revenue_summary`. With them, Claude can answer questions such as "Which product earns the most?" from PayPilot's data.
 
 - **Read-only**: the tools can look at sales, never change them.
 - **Through the API, not the database**: the tools call PayPilot's REST API, so the app's own checks apply to the AI too.
@@ -105,7 +117,7 @@ Setup and usage: [src/mcp/README.md](src/mcp/README.md).
 | **Small, scoped changes** | One issue, one small PR. No database schema, migration, deployment config, environment variable or dependency changes without asking first, and never any secrets. |
 | **Ask when unclear** | If an issue is unclear, the agent asks a question on it instead of guessing. |
 | **CI must pass** | Lint and a full type-checked build run on every pull request (`.github/workflows/ci.yml`, read-only permissions). I review a fix only once CI is green. |
-| **A person merges** | I review and merge every pull request myself before it goes live. |
+| **I decide what ships** | The agent only pushes a branch. I review it, open the pull request and merge it myself. |
 | **Read-only data for the AI** | The MCP tools only read, and only through the API. |
 
 The agent's rules live in [CLAUDE.md](CLAUDE.md), which Claude Code reads before every task.
