@@ -102,6 +102,11 @@
      reference so it stays readable (>= 3:1 contrast) on a white background. */
   --brand-green: #12a150;
   --brand-teal: #0e9a9a;
+  /* The teal for small text (labels, numbers): --brand-teal is only 3.4:1 on
+     white, under the 4.5:1 WCAG AA needs for text this size. This shade is
+     5.7:1 on white and 5.4:1 on --surface. Icons, borders and large text can
+     keep --brand-teal, since they need only 3:1. */
+  --brand-teal-text: #0b7373;
   --brand-blue: #1683d8;
   --brand-gradient: linear-gradient(
     90deg,

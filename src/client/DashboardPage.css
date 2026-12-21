@@ -185,8 +185,8 @@
   }
 }
 
-/* Top links: the rank number in a small teal square. The text is a darker
-   teal than --brand-teal so it's readable at this size (4.5:1). */
+/* Top links: the rank number in a small teal square. The text uses the darker
+   teal for small text, so it's readable at this size (4.5:1). */
 .dash-rank {
   display: grid;
   flex-shrink: 0;
@@ -195,7 +195,7 @@
   height: 1.5rem;
   border-radius: 0.5rem;
   background: #eef7f7;
-  color: #0b7373;
+  color: var(--brand-teal-text);
   font-size: 0.75rem;
   font-weight: 700;
 }
