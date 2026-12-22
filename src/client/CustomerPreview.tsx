@@ -154,7 +154,10 @@ function PreviewRow({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3 py-3">
+    // Below lg, flex-wrap moves a value that doesn't fit beside its label
+    // onto its own line, still right-aligned (ml-auto), so on a phone it gets
+    // the card's full width instead of breaking mid-word.
+    <div className="flex flex-wrap items-center gap-3 py-3 lg:flex-nowrap">
       <span
         aria-hidden="true"
         className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary [&_svg]:size-4"
@@ -162,7 +165,12 @@ function PreviewRow({
         {icon}
       </span>
       <dt className="text-sm text-[#5b6475]">{label}</dt>
-      <dd className="ml-auto min-w-0 truncate pl-4 text-right text-sm font-semibold text-[#0b1220]">
+      {/* On phones and tablets, long values wrap rather than being cut off
+          with "…", so nothing is hidden (WCAG 1.4.10). From lg, where the
+          preview sits beside the form, they stay on one line as before:
+          wrapping there would let the column shrink. break-words splits a
+          word only if it's wider than the whole card. */}
+      <dd className="ml-auto min-w-0 pl-4 text-right text-sm font-semibold break-words text-[#0b1220] lg:truncate">
         {children}
       </dd>
     </div>

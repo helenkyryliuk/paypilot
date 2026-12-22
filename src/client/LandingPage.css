@@ -75,13 +75,14 @@
     linear-gradient(180deg, #f7faff, #f3f6ff);
 }
 
-/* Small uppercase label above a heading. */
+/* Small uppercase label above a heading. Small text, so it uses the darker
+   teal that meets WCAG AA contrast (see index.css). */
 .lp-eyebrow {
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--brand-teal);
+  color: var(--brand-teal-text);
 }
 
 /* Icon tile used on step and feature cards: the brand gradient at low

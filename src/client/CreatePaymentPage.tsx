@@ -118,11 +118,15 @@ export function CreatePaymentPage() {
             Create a product and share its link to start getting paid.
           </div>
 
-          <div className="flex flex-row items-start gap-4 w-full">
+          {/* Stacked (form, then preview) below 1024px, side by side from
+              there. Side by side needs about 1000px for the sidebar and both
+              columns, so on phones and tablets it scrolled sideways (WCAG
+              1.4.10). */}
+          <div className="flex w-full flex-col gap-4 lg:flex-row lg:items-start">
             {isSubmitSuccessful && slug ? (
               // Same card style as the form (see the Card below), so both states
               // of the page look the same.
-              <div className="cp-form m-7 mt-5 mb-9 w-full rounded-3xl border border-[#e7eaf0] bg-white p-6 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)] sm:max-w-md">
+              <div className="cp-form m-7 mt-5 mb-9 rounded-3xl lg:w-full border border-[#e7eaf0] bg-white p-6 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)] sm:max-w-md">
                 <div className="flex items-start gap-3 mb-6">
                   <div className="flex">
                     <div className="icon-circle-wrapper">
@@ -140,11 +144,18 @@ export function CreatePaymentPage() {
                 </div>
 
                 <div className="mb-5">
-                  <label className="mb-2 block text-xs font-medium text-[#0b1220]">
+                  <label
+                    htmlFor="checkout-url"
+                    className="mb-2 block text-xs font-medium text-[#0b1220]"
+                  >
                     Checkout URL
                   </label>
                   <ButtonGroup className="w-full">
-                    <Input value={`${window.location.origin}/pay/${slug}`} readOnly />
+                    <Input
+                      id="checkout-url"
+                      value={`${window.location.origin}/pay/${slug}`}
+                      readOnly
+                    />
                     <CopyLinkButton
                       value={`${window.location.origin}/pay/${slug}`}
                       label="Copy checkout URL"
@@ -179,7 +190,7 @@ export function CreatePaymentPage() {
                 </Button>
               </div>
             ) : (
-              <Card className="cp-form m-7 mt-5 mb-9 w-full rounded-3xl border border-[#e7eaf0] ring-0 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)] sm:max-w-md">
+              <Card className="cp-form m-7 mt-5 mb-9 rounded-3xl lg:w-full border border-[#e7eaf0] ring-0 shadow-[0_24px_60px_-20px_rgb(11_18_32/0.25)] sm:max-w-md">
                 <CardHeader>
                   <CardTitle>Payment Details</CardTitle>
                   <CardDescription>
@@ -201,7 +212,11 @@ export function CreatePaymentPage() {
                                   data-invalid={fieldState.invalid}
                                   className="flex-3"
                                 >
-                                  <FieldLabel htmlFor="form-rhf-demo-title">
+                                  {/* Each label's htmlFor matches its own
+                                      field's id, so screen readers announce
+                                      the right name and clicking the label
+                                      focuses the right field. */}
+                                  <FieldLabel htmlFor="product-amount">
                                     Amount
                                   </FieldLabel>
                                   <InputGroup>
@@ -210,7 +225,7 @@ export function CreatePaymentPage() {
                                     </InputGroupAddon>
                                     <InputGroupInput
                                       {...field}
-                                      id="number"
+                                      id="product-amount"
                                       type="number"
                                       onChange={(e) => {
                                         const val = e.target.value;
@@ -237,19 +252,27 @@ export function CreatePaymentPage() {
                               control={control}
                               render={({ field }) => (
                                 <Field className="flex-1">
-                                  <FieldLabel htmlFor="form-rhf-demo-title">
+                                  <FieldLabel htmlFor="product-currency">
                                     Currency
                                   </FieldLabel>
                                   <Select
                                     value={field.value}
                                     onValueChange={field.onChange}
                                   >
-                                    <SelectTrigger className="w-[200px] gap-2">
+                                    <SelectTrigger
+                                      id="product-currency"
+                                      className="w-[200px] gap-2"
+                                    >
                                       <SelectValue placeholder="Select currency">
                                         <div className="flex items-center gap-2">
+                                          {/* Decorative: "NZD" next to it
+                                              says the same, so alt="" keeps
+                                              screen readers from reading
+                                              the image's address. */}
                                           <ReactCountryFlag
                                             countryCode="NZ"
                                             svg
+                                            alt=""
                                             style={{
                                               width: "1.5em",
                                               height: "1.5em",
@@ -279,12 +302,12 @@ export function CreatePaymentPage() {
                                 data-invalid={fieldState.invalid}
                                 className="flex-2"
                               >
-                                <FieldLabel htmlFor="form-rhf-demo-title">
+                                <FieldLabel htmlFor="product-name">
                                   Payment for
                                 </FieldLabel>
                                 <Input
                                   {...field}
-                                  id="form-rhf-demo-title"
+                                  id="product-name"
                                   aria-invalid={fieldState.invalid}
                                   placeholder="Enter a product or service"
                                   autoComplete="off"
@@ -305,13 +328,13 @@ export function CreatePaymentPage() {
                             control={control}
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor="form-rhf-demo-description">
+                                <FieldLabel htmlFor="product-description">
                                   Description
                                 </FieldLabel>
                                 <InputGroup>
                                   <InputGroupTextarea
                                     {...field}
-                                    id="form-rhf-demo-description"
+                                    id="product-description"
                                     placeholder="What is this payment for?"
                                     rows={6}
                                     className="min-h-24 resize-none"
@@ -338,12 +361,12 @@ export function CreatePaymentPage() {
                             control={control}
                             render={({ field, fieldState }) => (
                               <Field data-invalid={fieldState.invalid}>
-                                <FieldLabel htmlFor="form-rhf-demo-title">
+                                <FieldLabel htmlFor="product-download-url">
                                   Download URL
                                 </FieldLabel>
                                 <Input
                                   {...field}
-                                  id="form-rhf-demo-title"
+                                  id="product-download-url"
                                   aria-invalid={fieldState.invalid}
                                   placeholder="https://example.com/your-file.pdf"
                                   autoComplete="off"
@@ -380,7 +403,10 @@ export function CreatePaymentPage() {
                 </CardFooter>
               </Card>
             )}
-            <div>
+            {/* When stacked: min-w-0 lets the preview shrink to the column,
+                and mx-7 lines it up with the form card. Side by side, both
+                go back to how they were. */}
+            <div className="mx-7 min-w-0 lg:mx-0 lg:min-w-auto">
               <div className="mt-5">
                 <CustomerPreview
                   productName={watchAllFields.productName}

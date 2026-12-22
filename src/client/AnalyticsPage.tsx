@@ -26,7 +26,11 @@ export function AnalyticsPage() {
             Revenue and sales trends across your payment links.
           </div>
 
-          <Card className="m-7 mt-5 w-full sm:max-w-md">
+          {/* No w-full: with the m-7 margins it made the card 100% plus 56px
+              wide, wider than a phone screen (WCAG 1.4.10). A block fills
+              the width minus its margins on its own, and max-w-md still caps
+              it on wider screens. */}
+          <Card className="m-7 mt-5 sm:max-w-md">
             <CardHeader>
               <CardTitle>Coming soon</CardTitle>
               <CardDescription>

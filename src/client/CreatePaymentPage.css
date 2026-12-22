@@ -14,8 +14,24 @@
 .cp-form [data-slot="input"],
 .cp-form [data-slot="input-group"],
 .cp-form [data-slot="select-trigger"] {
-  border-color: #e7eaf0;
   border-radius: 0.5rem;
+}
+
+/*
+ * The soft grey border and no shadow, only while a field is at rest. shadcn
+ * draws the keyboard focus ring as a box-shadow and an error as a red border,
+ * and this plain CSS beats Tailwind's layered classes, so applying it all the
+ * time hid both: keyboard users couldn't see which field they were in
+ * (WCAG 2.4.7). The :not() parts step aside for a focused or invalid field.
+ * An input group (the amount and description boxes) is focused or invalid
+ * when the field inside it is, hence :has().
+ */
+.cp-form [data-slot="input"]:not(:focus-visible, [aria-invalid="true"]),
+.cp-form
+  [data-slot="input-group"]:not(:has(:focus-visible, [aria-invalid="true"])),
+.cp-form
+  [data-slot="select-trigger"]:not(:focus-visible, [aria-invalid="true"]) {
+  border-color: #e7eaf0;
   box-shadow: none;
 }
 
