@@ -115,3 +115,75 @@
   color: var(--ink);
   background: var(--surface);
 }
+
+/* The same colours as assets/logo.svg: a pale mint glow in the bottom left
+   corner over a green to dark blue diagonal. Keep the two in step. */
+.lp-logo-gradient {
+  background:
+    radial-gradient(
+      56.25% 56.25% at 3.125% 100%,
+      #c9f7d6,
+      rgb(165 239 192 / 0.55) 45%,
+      rgb(127 227 172 / 0)
+    ),
+    linear-gradient(
+      45deg,
+      #5fd49a 6.25%,
+      #2fae93 34.25%,
+      #1c7c9c 60.5%,
+      #143a78 93.75%
+    );
+}
+
+/* Capitals have no part below the baseline, so text centred by its line box
+   looks too high. Trim that empty space, so the letters themselves are
+   centred. Browsers without text-box fall back to a small nudge. */
+.lp-badge-initials {
+  line-height: 1;
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .lp-badge-initials {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+@supports not (text-box: trim-both cap alphabetic) {
+  .lp-badge-initials {
+    transform: translateY(0.07em);
+  }
+}
+
+/* Hero checkout preview: the card details type themselves, then "Payment
+   received" glides in. Plays once and ends on the plain, unanimated styles, so
+   people who prefer reduced motion simply see the finished picture. */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-type-char {
+    animation: lp-type-char 160ms ease-out backwards;
+  }
+
+  /* Starts shortly after the last field (CVC) is typed. */
+  .lp-payment-toast {
+    animation: lp-payment-toast 1100ms cubic-bezier(0.16, 1, 0.3, 1) 3400ms
+      backwards;
+  }
+
+  /* Hold the first frame until the preview is on screen. */
+  .lp-checkout-preview[data-playing="false"]
+    :is(.lp-type-char, .lp-payment-toast) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes lp-type-char {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lp-payment-toast {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+}
