@@ -6,13 +6,17 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
     {
-      "source": "/link-preview.jpg",
+      "source": "/share-image.jpg",
       "has": [
-        { "type": "header", "key": "user-agent", "value": ".*[Ss]lack.*" }
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "^(TelegramBot|LinkedInBot|WhatsApp|Twitterbot|facebookexternalhit|.*Discordbot).*"
+        }
       ],
-      "destination": "/social-preview-logo.jpg"
+      "destination": "/social-preview.jpg"
     },
-    { "source": "/link-preview.jpg", "destination": "/social-preview.jpg" },
+    { "source": "/share-image.jpg", "destination": "/social-preview-logo.jpg" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
