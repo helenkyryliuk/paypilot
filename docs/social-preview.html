@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+  Source of public/social-preview.jpg, the picture apps show when someone
+  shares a PayPilot link. After npm install, open this file in a browser at
+  1200×630 and save a screenshot as JPEG (WhatsApp can
+  skip files over about 300 KB). Text is large on purpose: Slack and phone chats
+  show the picture at about a third of its size.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>PayPilot social preview</title>
+    <style>
+      @font-face {
+        font-family: Geist;
+        src: url("../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2");
+        font-weight: 100 900;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        font-family: Geist, sans-serif;
+        color: #0b1220;
+        background:
+          radial-gradient(ellipse 55% 70% at 0% 0%, rgb(214 240 225 / 0.9), transparent 70%),
+          radial-gradient(ellipse 60% 75% at 100% 0%, rgb(205 230 248), transparent 75%),
+          radial-gradient(ellipse 60% 70% at 100% 100%, rgb(203 203 236), transparent 75%),
+          linear-gradient(180deg, #f7faff, #f3f6ff);
+      }
+      .brand {
+        position: absolute; left: 64px; top: 60px;
+        display: flex; align-items: center; gap: 20px;
+        font-size: 44px; font-weight: 650; letter-spacing: -0.025em;
+      }
+      .brand img { width: 76px; height: 76px; }
+      h1 {
+        position: absolute; left: 64px; bottom: 64px;
+        font-size: 80px; font-weight: 700; line-height: 1.04; letter-spacing: -0.04em;
+        white-space: nowrap;
+      }
+      h1 span {
+        color: transparent;
+        background: linear-gradient(90deg, #12a150, #0e9a9a, #1683d8);
+        -webkit-background-clip: text; background-clip: text;
+        padding-bottom: 0.12em; margin-bottom: -0.12em; display: inline-block;
+      }
+      .card {
+        position: absolute; right: 64px; top: 132px; width: 372px; padding: 32px;
+        border: 1px solid #e7eaf0; border-radius: 32px; background: #fff;
+        box-shadow: 0 30px 60px -18px rgb(15 27 61 / 0.28);
+      }
+      .item { padding: 28px 26px; border-radius: 20px; background: #f7f9fb; }
+      .item p { font-size: 27px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+      .item .price { margin-top: 14px; font-size: 48px; font-weight: 700; letter-spacing: -0.04em; }
+      .field { height: 62px; margin-top: 22px; padding: 0 22px; border: 2px solid #e7eaf0; border-radius: 16px;
+        display: flex; align-items: center; font-size: 24px; color: #5b6475; white-space: nowrap; }
+      .pay { height: 78px; margin-top: 22px; border-radius: 999px; background: #0f1b3d; color: #fff;
+        display: grid; place-items: center; font-size: 29px; font-weight: 600; }
+      .toast {
+        position: absolute; right: 36px; top: 58px; padding: 20px 28px 20px 22px;
+        display: flex; align-items: center; gap: 14px;
+        border: 1px solid #e7eaf0; border-radius: 24px; background: #fff;
+        font-size: 26px; font-weight: 600; letter-spacing: -0.02em;
+        box-shadow: 0 16px 32px -10px rgb(15 27 61 / 0.25);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand"><img src="../src/client/assets/logo.svg" alt="" />PayPilot</div>
+    <h1>Turn what<br />you create into<br />income with<br /><span>one simple link</span></h1>
+    <div class="card">
+      <div class="item"><p>1:1 Design Coaching</p><p class="price">NZ$120.00</p></div>
+      <div class="field">4242 4242 4242 4242</div>
+      <div class="pay">Pay NZ$120.00</div>
+    </div>
+    <div class="toast">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#12a150" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m8 12.2 2.7 2.7L16 9.5" /></svg>
+      Payment received
+    </div>
+  </body>
+</html>
