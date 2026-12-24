@@ -17,11 +17,11 @@
 
     <!-- Link previews (Slack, Telegram, LinkedIn, WhatsApp, X...). These apps
          don't run JavaScript and need full image URLs, so the tags live here.
-         /share-image.jpg is a rewrite in vercel.json. Apps we recognise by
-         name get the large social-preview.jpg (made from
-         docs/social-preview.html). Everyone else gets the square logo,
-         because Slack crops the picture to a square and doesn't always say
-         it is Slack. There are no size tags, since the two sizes differ. -->
+         /share-card.jpg is a rewrite in vercel.json. Telegram, LinkedIn and
+         WhatsApp get social-preview.jpg. Everyone else gets
+         social-preview-logo.jpg, with the logo in the middle, because Slack
+         on desktop crops the picture to a square and doesn't always say it
+         is Slack. Both are made from the matching HTML files in docs/. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PayPilot" />
     <meta property="og:title" content="PayPilot · Payments made simpler" />
@@ -31,9 +31,11 @@
     />
     <meta
       property="og:image"
-      content="https://paypilot-nz.vercel.app/share-image.jpg"
+      content="https://paypilot-nz.vercel.app/share-card.jpg"
     />
     <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
       content="PayPilot"
