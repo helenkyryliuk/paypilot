@@ -5,6 +5,14 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
+    {
+      "source": "/link-preview.jpg",
+      "has": [
+        { "type": "header", "key": "user-agent", "value": ".*[Ss]lack.*" }
+      ],
+      "destination": "/social-preview-logo.jpg"
+    },
+    { "source": "/link-preview.jpg", "destination": "/social-preview.jpg" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
