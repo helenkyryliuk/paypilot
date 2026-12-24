@@ -17,10 +17,11 @@
 
     <!-- Link previews (Slack, Telegram, LinkedIn, WhatsApp, X...). These apps
          don't run JavaScript and need full image URLs, so the tags live here.
-         /link-preview.jpg is a rewrite in vercel.json: Slack crops the picture
-         to a small square, so it gets the logo (social-preview-logo.jpg).
-         Everyone else gets social-preview.jpg, which is made from
-         docs/social-preview.html. -->
+         /share-image.jpg is a rewrite in vercel.json. Apps we recognise by
+         name get the large social-preview.jpg (made from
+         docs/social-preview.html). Everyone else gets the square logo,
+         because Slack crops the picture to a square and doesn't always say
+         it is Slack. There are no size tags, since the two sizes differ. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="PayPilot" />
     <meta property="og:title" content="PayPilot · Payments made simpler" />
@@ -30,14 +31,12 @@
     />
     <meta
       property="og:image"
-      content="https://paypilot-nz.vercel.app/link-preview.jpg"
+      content="https://paypilot-nz.vercel.app/share-image.jpg"
     />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="PayPilot: turn what you create into income with one simple link, next to a checkout card with a received payment"
+      content="PayPilot"
     />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
