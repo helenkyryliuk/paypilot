@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Elements } from "@stripe/react-stripe-js";
 import type { StripeElementsOptions } from "@stripe/stripe-js";
-import { AlertCircle, LoaderCircle, Send, ShieldCheck } from "lucide-react";
+import { AlertCircle, LoaderCircle, ShieldCheck } from "lucide-react";
 import { useParams } from "react-router";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import logoUrl from "../assets/logo.svg";
 import { PaymentForm } from "./PaymentForm";
 import { ProductSummary } from "./ProductSummary";
 import { payPilotAppearance, stripePromise } from "@/lib/stripe";
@@ -82,9 +83,7 @@ export function PublicPaymentPage() {
         <div className="mx-auto max-w-7xl">
           <header className="mb-6 flex items-center justify-between rounded-2xl border bg-background/90 px-5 py-4 shadow-sm backdrop-blur sm:px-8">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 rotate-[-10deg] items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Send className="size-5" />
-              </div>
+              <img src={logoUrl} alt="" className="size-10" />
 
               <span className="text-2xl font-bold tracking-tight">
                 PayPilot
