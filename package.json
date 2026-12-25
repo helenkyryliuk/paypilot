@@ -68,7 +68,7 @@
     "tsx": "^4.23.5",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
-    "vite": "^8.0.10"
+    "vite": "^8.4.6"
   },
   "homepage": "https://github.com/helenkyryliuk/stripe-payments-dashboard#readme",
   "bugs": {
