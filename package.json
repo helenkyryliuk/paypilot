@@ -64,7 +64,7 @@
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.5.0",
     "prettier": "3.8.3",
-    "prisma": "^7.9.1",
+    "prisma": "^8.0.1",
     "tsx": "^4.23.5",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
