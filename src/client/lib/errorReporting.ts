@@ -1,33 +1,41 @@
-// Reports errors in the browser (including React crashes) to Rollbar.
+// Reports errors in the browser (including React crashes) to Sentry.
 // Imported first in main.tsx, so it's listening before any other code runs.
-// Without VITE_ROLLBAR_CLIENT_TOKEN (local development) nothing is sent.
-// This token is public by design: it can only send errors, not read them.
-import Rollbar from "rollbar";
+// Without VITE_SENTRY_DSN (local development) nothing is sent.
+// The DSN is public by design: it can only send errors, not read them.
+import * as Sentry from "@sentry/react";
 
-const accessToken = import.meta.env.VITE_ROLLBAR_CLIENT_TOKEN;
+const dsn = import.meta.env.VITE_SENTRY_DSN;
 
-export const rollbar = new Rollbar({
-  accessToken,
-  enabled: Boolean(accessToken),
-  // Catches any error no code handled. React 19 passes render crashes to the
-  // browser's global error handler too, so those are caught here as well.
-  captureUncaught: true,
-  captureUnhandledRejections: true,
-  // Only report errors from our own scripts, not from browser extensions or
-  // other sites' code, so random noise doesn't become GitHub issues.
-  hostSafeList: [window.location.host],
-  payload: {
+if (dsn) {
+  Sentry.init({
+    dsn,
     // Vercel sets these at build time: "production" or "preview", and the
     // deployed commit.
     environment: import.meta.env.VITE_VERCEL_ENV ?? "development",
-    client: {
-      javascript: {
-        code_version: import.meta.env.VITE_VERCEL_GIT_COMMIT_SHA,
-        // Lets Rollbar turn the minified stack trace back into our source
-        // files and lines, using the source maps the build publishes.
-        source_map_enabled: true,
-        guess_uncaught_frames: true,
-      },
-    },
-  },
-});
+    release: import.meta.env.VITE_VERCEL_GIT_COMMIT_SHA,
+    // Sentry catches any error no code handled. React 19 passes render crashes
+    // to the browser's global error handler too, so those are caught as well.
+    //
+    // Only report errors from our own scripts, not from browser extensions or
+    // other sites' code, so random noise doesn't become GitHub issues.
+    allowUrls: [window.location.origin],
+    // Send the error and its stack trace, and nothing about the people using
+    // PayPilot. Sentry collects each of these by default, so each one is
+    // turned off here. `satisfies` makes the build fail when a Sentry update
+    // adds a new kind of data, so we decide on it first.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+      mcp: { inputs: false, outputs: false },
+      databaseQueryData: false,
+      queues: false,
+      stackFrameVariables: false,
+      frameContextLines: 5,
+    } satisfies Sentry.ExhaustiveDataCollection,
+  });
+}
