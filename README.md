@@ -516,6 +516,7 @@ PayPilot is deployed on **Vercel**, and every push to `main` deploys automatical
 - Database schema changes are applied to production with `npm run db:migrate:deploy`.
 - `VITE_APP_ENABLED` is a feature flag: while it is unset, production serves only the landing page.
 - `VITE_DEMO_MODE` turns on demo mode for the public demo, and `npm run db:seed` resets the demo data.
+- Vercel Web Analytics counts page visits. Only the page path is sent, never what follows the `?` (`src/client/lib/webAnalytics.ts`).
 
 ---
 
