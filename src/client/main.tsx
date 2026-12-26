@@ -11,6 +11,7 @@ import { DashboardPage } from "./DashboardPage.tsx";
 import { PaymentLinksPage } from "./PaymentLinksPage.tsx";
 import { AnalyticsPage } from "./AnalyticsPage.tsx";
 import { LandingPage } from "./LandingPage.tsx";
+import { ErrorPage } from "./ErrorPage.tsx";
 import { RootLayout } from "./RootLayout.tsx";
 import { PublicPaymentPage } from "./payment/PublicPaymentPage.tsx";
 import { PaymentSuccessPage } from "./payment/PaymentSuccessPage.tsx";
@@ -48,6 +49,8 @@ const appRoutes: RouteObject[] = [
 const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    // Shown in place of any page that crashes or can't finish loading.
+    errorElement: <ErrorPage />,
     children: [
       {
         path: "/",
